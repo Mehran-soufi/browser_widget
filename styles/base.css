@@ -1,5 +1,14 @@
 ﻿@import "./variables.css";
 @import "./themes.css";
+@import "./sidebar.css";
+@import "./header.css";
+@import "./workspace.css";
+@import "./dashboard.css";
+@import "./clock-widget.css";
+@import "./tasks-widget.css";
+@import "./notes-widget.css";
+@import "./habits-widget.css";
+@import "./shortcuts.css";
 
 @font-face {
   font-family: "Iranian Sans";
@@ -23,7 +32,6 @@
   font-weight: var(--font-weight-normal);
   line-height: var(--line-height-normal);
 
-  font-scheme: dark;
   accent-color: var(--color-accent);
 
   transition:
@@ -177,4 +185,13 @@ svg {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
 }

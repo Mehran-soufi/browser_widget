@@ -1,0 +1,208 @@
+.clock-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 320px;
+  padding: 22px;
+  color: var(--color-text);
+}
+
+.clock-widget__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.clock-widget__eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.clock-widget__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.clock-widget__modes {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.clock-widget__mode {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 34px;
+  padding: 0 8px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.clock-widget__mode:hover {
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+}
+
+.clock-widget__mode.is-active {
+  color: var(--color-accent);
+  background: var(--color-surface);
+}
+
+.clock-widget__body {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 150px;
+}
+
+.clock-widget__digital {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.clock-widget__time {
+  color: var(--color-text);
+  font-size: clamp(38px, 5vw, 64px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+  line-height: 1.2;
+}
+
+.clock-widget__live {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.clock-widget__live span {
+  width: 7px;
+  height: 7px;
+  background: var(--color-success);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--color-success);
+}
+
+.clock-widget__analog {
+  display: grid;
+  place-items: center;
+}
+
+.clock-widget__dial {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  box-shadow: var(--shadow-md);
+}
+
+.clock-widget__number {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.clock-widget__hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  display: block;
+  border-radius: 10px;
+  transform-origin: bottom center;
+}
+
+.clock-widget__hand--hour {
+  width: 5px;
+  height: 48px;
+  background: var(--color-text);
+}
+
+.clock-widget__hand--minute {
+  width: 3px;
+  height: 65px;
+  background: var(--color-accent);
+}
+
+.clock-widget__hand--second {
+  width: 2px;
+  height: 73px;
+  background: var(--color-danger);
+}
+
+.clock-widget__center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: var(--color-accent);
+  border: 2px solid var(--color-surface-secondary);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.clock-widget__dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+}
+
+.clock-widget__date-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.clock-widget__date-label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.clock-widget__date-item strong {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+@media (max-width: 520px) {
+  .clock-widget {
+    padding: 16px;
+  }
+
+  .clock-widget__dates {
+    grid-template-columns: 1fr;
+  }
+}
