@@ -287,6 +287,9 @@
   color: var(--color-text-secondary);
   font-size: 22px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .widget-picker__close:hover {
@@ -476,4 +479,45 @@
 
 .workspace__widget--habits .habits-widget {
   padding-top: 54px;
+}
+
+/* Fixed height for calendar and pomodoro widgets */
+.workspace__widget--calendar,
+.workspace__widget--pomodoro {
+  position: relative;
+  height: 460px;
+  min-height: 460px;
+  max-height: 460px;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Keep widget header consistent */
+.workspace__widget--calendar > .workspace__widget-top,
+.workspace__widget--pomodoro > .workspace__widget-top {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  left: 14px;
+  z-index: 2;
+}
+
+/* Fit widget content inside the fixed card */
+.workspace__widget--calendar .calendar-widget,
+.workspace__widget--pomodoro .pomodoro {
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding-top: 54px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-left: .5rem;
+  padding-right: .5rem;
+}
+
+/* Keep calendar events scrollable */
+.workspace__widget--calendar .calendar-widget__event-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }

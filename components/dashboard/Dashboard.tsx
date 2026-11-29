@@ -4,7 +4,13 @@ import Sidebar from "./Sidebar";
 import Workspace from "./Workspace";
 import { widgetCatalog } from "./widgetCatalog";
 
-export type WidgetType = "clock" | "tasks" | "notes" | "habits";
+export type WidgetType =
+  | "clock"
+  | "tasks"
+  | "notes"
+  | "habits"
+  | "calendar"
+  | "pomodoro";
 
 export type WidgetData = {
   id: number;

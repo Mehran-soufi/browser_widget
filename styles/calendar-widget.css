@@ -1,0 +1,223 @@
+.calendar-widget {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 14px;
+  color: var(--color-text-primary);
+  direction: rtl;
+}
+
+.calendar-widget__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.calendar-widget__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.calendar-widget__subtitle {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.calendar-widget__navigation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.calendar-widget__navigation button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+  font-size: 19px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.calendar-widget__navigation button:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-accent);
+}
+
+.calendar-widget__weekdays,
+.calendar-widget__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.calendar-widget__weekdays {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.calendar-widget__weekdays span {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.calendar-widget__days {
+  row-gap: 7px;
+}
+
+.calendar-widget__empty {
+  min-height: 34px;
+}
+
+.calendar-widget__day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.calendar-widget__day:hover {
+  background: var(--color-surface-hover);
+}
+
+.calendar-widget__day.is-today {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.calendar-widget__day.is-selected {
+  background: var(--color-accent);
+  color: #fff;
+  border-color: var(--color-accent);
+}
+
+.calendar-widget__day.is-holiday:not(.is-selected) {
+  color: var(--color-danger);
+}
+
+.calendar-widget__day-indicator {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transform: translateX(-50%);
+}
+
+.calendar-widget__day.is-selected .calendar-widget__day-indicator {
+  background: #fff;
+}
+
+.calendar-widget__events {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.calendar-widget__events-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.calendar-widget__events-header span {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.calendar-widget__event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  overflow-y: auto;
+  min-height: 0;
+  padding-left: 3px;
+}
+
+.calendar-widget__event {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.calendar-widget__event-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.calendar-widget__event-dot.is-holiday {
+  background: var(--color-danger);
+}
+
+.calendar-widget__event-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.7;
+}
+
+.calendar-widget__event-content small {
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.calendar-widget__holiday-label {
+  flex: 0 0 auto;
+  color: var(--color-danger);
+  font-size: 10px;
+}
+
+.calendar-widget__message {
+  margin: 0;
+  padding: 12px 0;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.calendar-widget__message.is-error {
+  color: var(--color-danger);
+}

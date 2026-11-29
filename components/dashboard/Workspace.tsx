@@ -11,6 +11,8 @@ import TasksWidget from "./widgets/TasksWidget";
 import NotesWidget from "./widgets/NotesWidget";
 import HabitsWidget from "./widgets/HabitsWidget";
 import Shortcuts from "./Shortcuts";
+import CalendarWidget from "./calendar/CalendarWidget";
+import PomodoroWidget from "./pomodoro/PomodoroWidget";
 
 type WorkspaceProps = {
   widgets: WidgetData[];
@@ -47,6 +49,18 @@ const widgetOptions: {
     title: "پیگیری عادت‌ها",
     description: "ثبت و بررسی عادت‌های روزانه",
     icon: "◉",
+  },
+  {
+    type: "calendar",
+    title: "تقویم شمسی",
+    description: "نمایش تقویم و مناسبت‌ها",
+    icon: "▦",
+  },
+  {
+    type: "pomodoro",
+    title: "تایمر تمرکز",
+    description: "مدیریت زمان تمرکز و استراحت",
+    icon: "◷",
   },
 ];
 
@@ -187,6 +201,18 @@ export default function Workspace({
       description: "یادداشت ذخیره‌شده",
       icon: "▤",
     },
+    {
+      type: "calendar",
+      title: "تقویم شمسی",
+      description: "نمایش تقویم و مناسبت‌ها",
+      icon: "▦",
+    },
+    {
+      type: "pomodoro",
+      title: "تایمر تمرکز",
+      description: "مدیریت زمان تمرکز و استراحت",
+      icon: "◷",
+    },
   ];
 
   return (
@@ -252,7 +278,11 @@ export default function Workspace({
                         ? "workspace__widget--notes"
                         : widget.type === "habits"
                           ? "workspace__widget--habits"
-                          : ""
+                          : widget.type === "calendar"
+                            ? "workspace__widget--calendar"
+                            : widget.type === "pomodoro"
+                              ? "workspace__widget--pomodoro"
+                              : ""
                 }`}
                 key={widget.id}
               >
@@ -278,6 +308,10 @@ export default function Workspace({
                   <NotesWidget />
                 ) : widget.type === "habits" ? (
                   <HabitsWidget />
+                ) : widget.type === "calendar" ? (
+                  <CalendarWidget />
+                ) : widget.type === "pomodoro" ? (
+                  <PomodoroWidget />
                 ) : null}
               </article>
             ))}

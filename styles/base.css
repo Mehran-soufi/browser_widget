@@ -9,6 +9,8 @@
 @import "./notes-widget.css";
 @import "./habits-widget.css";
 @import "./shortcuts.css";
+@import "./calendar-widget.css";
+@import "./pomodoro-widget.css";
 
 @font-face {
   font-family: "Iranian Sans";
