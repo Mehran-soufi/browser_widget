@@ -1,0 +1,144 @@
+.weather-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 230px;
+  padding: 18px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.weather-widget__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.weather-widget__title {
+  margin: 0 0 5px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.weather-widget__location {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.weather-widget__city-select {
+  max-width: 110px;
+  padding: 7px 9px;
+  color: var(--color-text);
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  outline: none;
+}
+
+.weather-widget__city-select:focus {
+  border-color: var(--color-accent);
+}
+
+.weather-widget__content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.weather-widget__current {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.weather-widget__icon {
+  font-size: 42px;
+  line-height: 1;
+}
+
+.weather-widget__current > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weather-widget__temperature {
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.weather-widget__condition {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.weather-widget__range {
+  display: flex;
+  gap: 18px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.weather-widget__details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.weather-widget__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px;
+  background: var(--color-surface-secondary);
+  border-radius: var(--radius-sm);
+}
+
+.weather-widget__detail span {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.weather-widget__detail strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.weather-widget__detail small {
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.weather-widget__message {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  text-align: center;
+}
+
+.weather-widget__message--error {
+  flex-direction: column;
+  color: var(--color-danger);
+}
+
+.weather-widget__retry {
+  padding: 7px 12px;
+  color: var(--color-accent);
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}

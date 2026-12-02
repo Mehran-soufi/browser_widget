@@ -1,16 +1,27 @@
 import { useState } from "react";
+import type { DashboardSection } from "./Dashboard";
 
-const navigationItems = [
+type SidebarProps = {
+  activeItem: DashboardSection;
+  onSelect: (section: DashboardSection) => void;
+};
+
+const navigationItems: {
+  id: DashboardSection;
+  label: string;
+  icon: string;
+}[] = [
   { id: "dashboard", label: "داشبورد", icon: "⌂" },
   { id: "tasks", label: "وظایف", icon: "☷" },
   { id: "calendar", label: "تقویم", icon: "▦" },
   { id: "notes", label: "یادداشت‌ها", icon: "▤" },
   { id: "habits", label: "عادت‌ها", icon: "◷" },
+  { id: "weather", label: "هواشناسی", icon: "☀" },
+  { id: "prices", label: "قیمت ارز و طلا", icon: "◈" },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ activeItem, onSelect }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
-  const [activeItem, setActiveItem] = useState("dashboard");
 
   return (
     <aside
@@ -20,7 +31,6 @@ export default function Sidebar() {
       <div className="sidebar__top">
         <div className="sidebar__brand">
           <span className="sidebar__brand-icon">و</span>
-
           {!collapsed && <span className="sidebar__brand-name">وقت‌نگار</span>}
         </div>
 
@@ -46,11 +56,10 @@ export default function Sidebar() {
               className={`sidebar__item ${
                 activeItem === item.id ? "sidebar__item--active" : ""
               }`}
-              onClick={() => setActiveItem(item.id)}
+              onClick={() => onSelect(item.id)}
               title={collapsed ? item.label : undefined}
             >
               <span className="sidebar__item-icon">{item.icon}</span>
-
               {!collapsed && (
                 <span className="sidebar__item-label">{item.label}</span>
               )}

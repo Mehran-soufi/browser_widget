@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import type { WidgetData, WidgetType } from "./Dashboard";
+
+import type { WidgetData, WidgetType, DashboardSection } from "./Dashboard";
+
 import {
   DASHBOARD_STORAGE_KEYS,
   readDashboardData,
@@ -10,14 +12,48 @@ import ClockWidget from "./widgets/ClockWidget";
 import TasksWidget from "./widgets/TasksWidget";
 import NotesWidget from "./widgets/NotesWidget";
 import HabitsWidget from "./widgets/HabitsWidget";
+import WeatherWidget from "./widgets/WeatherWidget";
+import PricesWidget from "./widgets/PricesWidget";
+
 import Shortcuts from "./Shortcuts";
 import CalendarWidget from "./calendar/CalendarWidget";
 import PomodoroWidget from "./pomodoro/PomodoroWidget";
+
+import WeatherPage from "./weather/WeatherPage";
+import PricesPage from "./prices/PricesPage";
 
 type WorkspaceProps = {
   widgets: WidgetData[];
   onAddWidget: (type: WidgetType) => void;
   onRemoveWidget: (id: number) => void;
+  activeSection: DashboardSection;
+};
+
+type Task = {
+  id: number;
+  title: string;
+  completed: boolean;
+};
+
+type Habit = {
+  id: number;
+  name: string;
+  completedDates: string[];
+};
+
+type Note = {
+  id: number;
+  title: string;
+  content: string;
+  updatedAt: number;
+};
+
+type DashboardStats = {
+  tasks: number;
+  completedTasks: number;
+  habits: number;
+  completedHabits: number;
+  notes: number;
 };
 
 const widgetOptions: {
@@ -62,37 +98,44 @@ const widgetOptions: {
     description: "مدیریت زمان تمرکز و استراحت",
     icon: "◷",
   },
+  {
+    type: "weather",
+    title: "آب‌وهوا",
+    description: "نمایش وضعیت فعلی و پیش‌بینی هوا",
+    icon: "☀",
+  },
+  {
+    type: "prices",
+    title: "قیمت ارز و طلا",
+    description: "نمایش قیمت روز ارز، طلا و سکه",
+    icon: "◈",
+  },
 ];
 
-type Task = {
-  id: number;
-  title: string;
-  completed: boolean;
+const sectionTitles: Record<Exclude<DashboardSection, "dashboard">, string> = {
+  tasks: "مدیریت وظایف",
+  calendar: "تقویم شمسی",
+  notes: "یادداشت‌ها",
+  habits: "مدیریت عادت‌ها",
+  weather: "هواشناسی",
+  prices: "قیمت ارز و طلا",
 };
 
-type Habit = {
-  id: number;
-  name: string;
-  completedDates: string[];
-};
-
-type Note = {
-  id: number;
-  title: string;
-  content: string;
-  updatedAt: number;
-};
-
-type DashboardStats = {
-  tasks: number;
-  completedTasks: number;
-  habits: number;
-  completedHabits: number;
-  notes: number;
+const sectionDescriptions: Record<
+  Exclude<DashboardSection, "dashboard">,
+  string
+> = {
+  tasks: "برنامه‌ریزی و پیگیری کارهای روزانه",
+  calendar: "مشاهده تاریخ‌ها و مناسبت‌های تقویم شمسی",
+  notes: "ثبت، ویرایش و مدیریت یادداشت‌های شخصی",
+  habits: "ساخت عادت‌های مفید و پیگیری پیشرفت روزانه",
+  weather: "بررسی وضعیت آب‌وهوا و پیش‌بینی شرایط جوی",
+  prices: "بررسی قیمت روز ارز، طلا و سکه در بازار آزاد",
 };
 
 function getTodayKey() {
   const now = new Date();
+
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
@@ -158,6 +201,7 @@ export default function Workspace({
   widgets,
   onAddWidget,
   onRemoveWidget,
+  activeSection,
 }: WorkspaceProps) {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [stats, setStats] = useState<DashboardStats>(getDashboardStats);
@@ -168,8 +212,6 @@ export default function Workspace({
     };
 
     const unsubscribe = subscribeToDashboardData(updateStats);
-
-    updateStats();
 
     return unsubscribe;
   }, []);
@@ -201,27 +243,106 @@ export default function Workspace({
       description: "یادداشت ذخیره‌شده",
       icon: "▤",
     },
-    {
-      type: "calendar",
-      title: "تقویم شمسی",
-      description: "نمایش تقویم و مناسبت‌ها",
-      icon: "▦",
-    },
-    {
-      type: "pomodoro",
-      title: "تایمر تمرکز",
-      description: "مدیریت زمان تمرکز و استراحت",
-      icon: "◷",
-    },
   ];
 
+  // Dedicated pages
+  if (activeSection === "weather") {
+    return (
+      <main className="workspace workspace--weather" dir="rtl">
+        <section className="workspace__welcome">
+          <div>
+            <span className="workspace__eyebrow">فضای کاری من</span>
+            <h2>هواشناسی</h2>
+            <p>بررسی وضعیت آب‌وهوا و پیش‌بینی شرایط جوی</p>
+          </div>
+
+          <div className="workspace__welcome-icon">☀</div>
+        </section>
+
+        <WeatherPage />
+      </main>
+    );
+  }
+
+  if (activeSection === "prices") {
+    return (
+      <main className="workspace workspace--prices" dir="rtl">
+        <section className="workspace__welcome">
+          <div>
+            <span className="workspace__eyebrow">فضای کاری من</span>
+            <h2>قیمت ارز و طلا</h2>
+            <p>بررسی آخرین قیمت‌های بازار آزاد</p>
+          </div>
+
+          <div className="workspace__welcome-icon">◈</div>
+        </section>
+
+        <PricesPage />
+      </main>
+    );
+  }
+
+  // Other dashboard sections
+  if (activeSection !== "dashboard") {
+    const sectionIcons: Record<
+      Exclude<DashboardSection, "dashboard">,
+      string
+    > = {
+      tasks: "☷",
+      calendar: "▦",
+      notes: "▤",
+      habits: "◷",
+      weather: "☀",
+      prices: "◈",
+    };
+
+    return (
+      <main className="workspace" dir="rtl">
+        <section className="workspace__welcome">
+          <div>
+            <span className="workspace__eyebrow">فضای کاری من</span>
+
+            <h2>{sectionTitles[activeSection]}</h2>
+            <p>{sectionDescriptions[activeSection]}</p>
+          </div>
+
+          <div className="workspace__welcome-icon">
+            {sectionIcons[activeSection]}
+          </div>
+        </section>
+
+        <section className="workspace__widgets">
+          <div className="workspace__widget-grid">
+            <article
+              className={`workspace__widget workspace__widget--${activeSection}`}
+            >
+              {activeSection === "tasks" ? (
+                <TasksWidget />
+              ) : activeSection === "calendar" ? (
+                <CalendarWidget />
+              ) : activeSection === "notes" ? (
+                <NotesWidget />
+              ) : activeSection === "habits" ? (
+                <HabitsWidget />
+              ) : null}
+            </article>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  // Main dashboard
   return (
     <main className="workspace" dir="rtl">
       <Shortcuts />
+
       <section className="workspace__welcome">
         <div>
           <span className="workspace__eyebrow">فضای شخصی تو</span>
+
           <h2>امروز را با تمرکز شروع کن.</h2>
+
           <p>زمانت را مدیریت کن، به اهدافت نزدیک شو و پیشرفتت را دنبال کن.</p>
         </div>
 
@@ -233,6 +354,7 @@ export default function Workspace({
           <article className="workspace__card" key={item.id}>
             <div className="workspace__card-top">
               <span className="workspace__card-title">{item.title}</span>
+
               <span className="workspace__card-icon">{item.icon}</span>
             </div>
 
@@ -262,28 +384,16 @@ export default function Workspace({
         {widgets.length === 0 ? (
           <div className="workspace__empty">
             <div className="workspace__empty-icon">＋</div>
+
             <h3>فضای کاری خودت را بساز</h3>
+
             <p>با افزودن ویجت، فضای کاری خودت را شخصی‌سازی کن.</p>
           </div>
         ) : (
           <div className="workspace__widget-grid">
             {widgets.map((widget) => (
               <article
-                className={`workspace__widget ${
-                  widget.type === "clock"
-                    ? "workspace__widget--clock"
-                    : widget.type === "tasks"
-                      ? "workspace__widget--tasks"
-                      : widget.type === "notes"
-                        ? "workspace__widget--notes"
-                        : widget.type === "habits"
-                          ? "workspace__widget--habits"
-                          : widget.type === "calendar"
-                            ? "workspace__widget--calendar"
-                            : widget.type === "pomodoro"
-                              ? "workspace__widget--pomodoro"
-                              : ""
-                }`}
+                className={`workspace__widget workspace__widget--${widget.type}`}
                 key={widget.id}
               >
                 <div className="workspace__widget-top">
@@ -312,6 +422,10 @@ export default function Workspace({
                   <CalendarWidget />
                 ) : widget.type === "pomodoro" ? (
                   <PomodoroWidget />
+                ) : widget.type === "weather" ? (
+                  <WeatherWidget />
+                ) : widget.type === "prices" ? (
+                  <PricesWidget />
                 ) : null}
               </article>
             ))}
@@ -337,6 +451,7 @@ export default function Workspace({
             <div className="widget-picker__header">
               <div>
                 <h2 id="widget-picker-title">افزودن ویجت</h2>
+
                 <p>ویجت مورد نظرت را برای فضای کاری انتخاب کن.</p>
               </div>
 

@@ -10,7 +10,18 @@ export type WidgetType =
   | "notes"
   | "habits"
   | "calendar"
-  | "pomodoro";
+  | "pomodoro"
+  | "weather"
+  | "prices";
+
+export type DashboardSection =
+  | "dashboard"
+  | "tasks"
+  | "calendar"
+  | "notes"
+  | "habits"
+  | "weather"
+  | "prices";
 
 export type WidgetData = {
   id: number;
@@ -43,6 +54,8 @@ function loadWidgets(): WidgetData[] {
 
 export default function Dashboard() {
   const [widgets, setWidgets] = useState<WidgetData[]>(loadWidgets);
+  const [activeSection, setActiveSection] =
+    useState<DashboardSection>("dashboard");
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(widgets));
@@ -67,7 +80,7 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard" dir="rtl">
-      <Sidebar />
+      <Sidebar activeItem={activeSection} onSelect={setActiveSection} />
 
       <div className="dashboard__main">
         <Header />
@@ -76,6 +89,7 @@ export default function Dashboard() {
           widgets={widgets}
           onAddWidget={addWidget}
           onRemoveWidget={removeWidget}
+          activeSection={activeSection}
         />
       </div>
     </div>

@@ -11,6 +11,9 @@
 @import "./shortcuts.css";
 @import "./calendar-widget.css";
 @import "./pomodoro-widget.css";
+@import "./weather-widget.css";
+@import "./prices-widget.css";
+@import "./prices-page.css";
 
 @font-face {
   font-family: "Iranian Sans";

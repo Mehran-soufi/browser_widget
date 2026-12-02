@@ -511,8 +511,8 @@
   padding-top: 54px;
   overflow-x: hidden;
   overflow-y: auto;
-  padding-left: .5rem;
-  padding-right: .5rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 
 /* Keep calendar events scrollable */
@@ -521,3 +521,18 @@
   min-height: 0;
   overflow-y: auto;
 }
+
+/* Full-page weather layout */
+.workspace--weather {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.workspace--weather > .weather-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+

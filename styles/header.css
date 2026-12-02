@@ -47,6 +47,8 @@
   padding-right: 24px;
   border-right: 1px solid var(--color-border);
   white-space: nowrap;
+  height: 38px;
+  box-sizing: border-box;
 }
 
 .header__clock {
@@ -100,7 +102,6 @@
   border: none;
   box-shadow: none;
 }
-
 
 .header__search-icon {
   flex-shrink: 0;
@@ -255,4 +256,39 @@
   color: #101827;
   font-size: var(--text-md);
   font-weight: 700;
+}
+
+.header__weather {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 10px;
+  height: 38px;
+  box-sizing: border-box;
+  padding-right: 24px;
+  border-right: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.header__weather-icon {
+  font-size: 27px;
+  line-height: 1;
+}
+
+.header__weather-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.header__weather-temperature {
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.header__weather-city {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
 }

@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 
+import {
+  WEATHER_CITIES,
+  WEATHER_CITY_CHANGED_EVENT,
+  WEATHER_CITY_STORAGE_KEY,
+  fetchWeather,
+  type WeatherCity,
+  type WeatherData,
+} from "./weather/weatherService";
+
 type SpeechRecognitionResult = {
   transcript: string;
 };
@@ -39,6 +48,11 @@ export default function Header() {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  const [weatherSummary, setWeatherSummary] = useState<{
+    city: WeatherCity;
+    data: WeatherData;
+  } | null>(null);
+
   useEffect(() => {
     const updateTime = () => setTime(new Date());
 
@@ -47,6 +61,60 @@ export default function Header() {
     const interval = window.setInterval(updateTime, 1000);
 
     return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    let controller: AbortController | null = null;
+
+    const loadWeather = (cityId: string | null) => {
+      const selectedCity =
+        WEATHER_CITIES.find((item) => item.id === cityId) ??
+        WEATHER_CITIES.find((item) => item.id === "tehran");
+
+      if (!selectedCity) return;
+
+      controller?.abort();
+      controller = new AbortController();
+
+      fetchWeather(selectedCity, controller.signal)
+        .then((data) => {
+          setWeatherSummary({
+            city: selectedCity,
+            data,
+          });
+        })
+        .catch((error: unknown) => {
+          if (error instanceof Error && error.name !== "AbortError") {
+            console.error("Header weather error:", error);
+          }
+        });
+    };
+
+    const savedCity = localStorage.getItem(WEATHER_CITY_STORAGE_KEY);
+    loadWeather(savedCity);
+
+    const handleCityChange = (event: Event) => {
+      const customEvent = event as CustomEvent<string>;
+      loadWeather(customEvent.detail);
+    };
+
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === WEATHER_CITY_STORAGE_KEY) {
+        loadWeather(event.newValue);
+      }
+    };
+
+    window.addEventListener(WEATHER_CITY_CHANGED_EVENT, handleCityChange);
+
+    window.addEventListener("storage", handleStorageChange);
+
+    return () => {
+      controller?.abort();
+
+      window.removeEventListener(WEATHER_CITY_CHANGED_EVENT, handleCityChange);
+
+      window.removeEventListener("storage", handleStorageChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -162,6 +230,33 @@ export default function Header() {
           <span className="header__clock">{formattedTime}</span>
           <span className="header__date">{formattedDate}</span>
         </div>
+
+        {weatherSummary && (
+          <div className="header__weather">
+            <span className="header__weather-icon" aria-hidden="true">
+              {weatherSummary.data.current.weather_code === 0
+                ? "☀️"
+                : weatherSummary.data.current.weather_code <= 3
+                  ? "🌤️"
+                  : weatherSummary.data.current.weather_code >= 95
+                    ? "⛈️"
+                    : "🌧️"}
+            </span>
+
+            <div className="header__weather-info">
+              <strong className="header__weather-temperature">
+                {Math.round(
+                  weatherSummary.data.current.temperature_2m,
+                ).toLocaleString("fa-IR")}
+                °
+              </strong>
+
+              <span className="header__weather-city">
+                {weatherSummary.city.name}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="header__actions">

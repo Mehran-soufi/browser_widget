@@ -43,4 +43,18 @@ export const widgetCatalog: WidgetData[] = [
         description: "مدیریت زمان تمرکز و استراحت",
         icon: "◷",
     },
+    {
+        id: 6,
+        type: "weather",
+        title: "آب‌وهوا",
+        description: "نمایش وضعیت فعلی و پیش‌بینی هوا",
+        icon: "☀",
+    },
+    {
+        id: 7,
+        type: "prices",
+        title: "قیمت ارز و طلا",
+        description: "نمایش قیمت روز ارز، طلا و سکه",
+        icon: "◈",
+    },
 ];
