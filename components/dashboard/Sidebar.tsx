@@ -75,7 +75,10 @@ export default function Sidebar({ activeItem, onSelect }: SidebarProps) {
 
       <div className="sidebar__bottom">
         <button
-          className="sidebar__item"
+          className={`sidebar__item ${
+            activeItem === "settings" ? "sidebar__item--active" : ""
+          }`}
+          onClick={() => onSelect("settings")}
           title={collapsed ? "تنظیمات" : undefined}
         >
           <span className="sidebar__item-icon">⚙</span>

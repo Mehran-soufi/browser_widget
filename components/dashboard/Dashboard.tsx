@@ -21,7 +21,8 @@ export type DashboardSection =
   | "notes"
   | "habits"
   | "weather"
-  | "prices";
+  | "prices"
+  | "settings";
 
 export type WidgetData = {
   id: number;

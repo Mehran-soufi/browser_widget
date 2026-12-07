@@ -22,6 +22,8 @@ import PomodoroWidget from "./pomodoro/PomodoroWidget";
 import WeatherPage from "./weather/WeatherPage";
 import PricesPage from "./prices/PricesPage";
 
+import SettingsPage from "../settings/SettingsPage";
+
 type WorkspaceProps = {
   widgets: WidgetData[];
   onAddWidget: (type: WidgetType) => void;
@@ -119,6 +121,7 @@ const sectionTitles: Record<Exclude<DashboardSection, "dashboard">, string> = {
   habits: "مدیریت عادت‌ها",
   weather: "هواشناسی",
   prices: "قیمت ارز و طلا",
+  settings: "تنظیمات",
 };
 
 const sectionDescriptions: Record<
@@ -131,6 +134,7 @@ const sectionDescriptions: Record<
   habits: "ساخت عادت‌های مفید و پیگیری پیشرفت روزانه",
   weather: "بررسی وضعیت آب‌وهوا و پیش‌بینی شرایط جوی",
   prices: "بررسی قیمت روز ارز، طلا و سکه در بازار آزاد",
+  settings: "مدیریت تنظیمات و شخصی‌سازی وقت‌نگار",
 };
 
 function getTodayKey() {
@@ -221,6 +225,10 @@ export default function Workspace({
     setIsPickerOpen(false);
   };
 
+  if (activeSection === "settings") {
+    return <SettingsPage />;
+  }
+
   const summaryItems = [
     {
       id: "tasks",
@@ -294,6 +302,7 @@ export default function Workspace({
       habits: "◷",
       weather: "☀",
       prices: "◈",
+      settings: "⚙",
     };
 
     return (
