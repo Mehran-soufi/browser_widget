@@ -1,0 +1,40 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="clock" x1="120" y1="120" x2="390" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6F9FC"/>
+      <stop offset="0.72" stop-color="#F6F9FC"/>
+      <stop offset="1" stop-color="#20C7B5"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="120" y1="350" x2="420" y2="180" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#20C7B5"/>
+      <stop offset="1" stop-color="#00DED0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="104" fill="#0B1B3B"/>
+
+  <path d="M116 286 A148 148 0 0 1 370 143"
+        fill="none" stroke="url(#clock)"
+        stroke-width="27" stroke-linecap="round"/>
+
+  <path d="M256 112 V145"
+        stroke="#F6F9FC" stroke-width="24" stroke-linecap="round"/>
+
+  <path d="M145 249 H165"
+        stroke="#F6F9FC" stroke-width="22" stroke-linecap="round"/>
+
+  <path d="M195 242 L249 292 L328 213"
+        fill="none" stroke="#F6F9FC"
+        stroke-width="22" stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <path d="M105 318
+           C151 309 190 326 226 365
+           C277 307 334 208 411 164
+           C430 153 450 151 474 154
+           C406 217 346 327 278 406
+           C253 435 222 444 193 420
+           C157 390 126 352 105 318Z"
+        fill="url(#teal)"/>
+</svg>

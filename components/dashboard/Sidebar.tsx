@@ -30,7 +30,12 @@ export default function Sidebar({ activeItem, onSelect }: SidebarProps) {
     >
       <div className="sidebar__top">
         <div className="sidebar__brand">
-          <span className="sidebar__brand-icon">و</span>
+          <img
+            src="/icons/vaghtnegar-icon.svg"
+            alt="وقت‌نگار"
+            width={40}
+            height={40}
+          />
           {!collapsed && <span className="sidebar__brand-name">وقت‌نگار</span>}
         </div>
 
