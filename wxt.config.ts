@@ -5,12 +5,14 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
 
   manifest: {
-    name: 'VaghtNegar',
-    description: 'Your personal productivity dashboard',
+    name: 'وقت‌نگار',
+    description: 'داشبورد شخصی برای مدیریت زمان، کارها و عادت‌ها',
 
     host_permissions: [
-      'http://localhost/*',
       'https://api.open-meteo.com/*',
+      'https://geocoding-api.open-meteo.com/*',
+      'https://raw.githubusercontent.com/*',
+      'https://www.google.com/*',
     ],
   },
 });

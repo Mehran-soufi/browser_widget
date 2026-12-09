@@ -68,7 +68,8 @@
 }
 
 .header__search {
-  width: 340px;
+  width: 390px;
+  max-width: 35vw;
   height: 40px;
   display: flex;
   align-items: center;
@@ -219,8 +220,7 @@
   white-space: nowrap;
 }
 
-.header__action,
-.header__profile {
+.header__action {
   width: 36px;
   height: 36px;
   position: relative;
@@ -238,24 +238,6 @@
 .header__action:hover {
   background: var(--color-surface-hover);
   color: var(--color-text-primary);
-}
-
-.header__notification-dot {
-  width: 7px;
-  height: 7px;
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  border: 1px solid var(--color-surface);
-  border-radius: 50%;
-  background: var(--color-danger);
-}
-
-.header__profile {
-  background: var(--color-accent);
-  color: #101827;
-  font-size: var(--text-md);
-  font-weight: 700;
 }
 
 .header__weather {

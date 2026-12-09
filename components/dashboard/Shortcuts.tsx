@@ -12,21 +12,21 @@ const STORAGE_KEY = "vaghtnegar-shortcuts";
 const defaultShortcuts: ShortcutItem[] = [
   {
     id: 1,
-    name: "گوگل",
-    url: "https://www.google.com",
-    favicon: "https://www.google.com/s2/favicons?sz=64&domain=google.com",
+    name: "تقویم",
+    url: "https://calendar.google.com",
+    favicon: "https://www.google.com/s2/favicons?sz=64&domain=calendar.google.com",
   },
   {
     id: 2,
-    name: "یوتیوب",
-    url: "https://www.youtube.com",
-    favicon: "https://www.google.com/s2/favicons?sz=64&domain=youtube.com",
-  },
-  {
-    id: 3,
     name: "جیمیل",
     url: "https://mail.google.com",
     favicon: "https://www.google.com/s2/favicons?sz=64&domain=gmail.com",
+  },
+  {
+    id: 3,
+    name: "درایو",
+    url: "https://drive.google.com",
+    favicon: "https://www.google.com/s2/favicons?sz=64&domain=drive.google.com",
   },
   {
     id: 4,
@@ -34,18 +34,15 @@ const defaultShortcuts: ShortcutItem[] = [
     url: "https://web.telegram.org",
     favicon: "https://www.google.com/s2/favicons?sz=64&domain=telegram.org",
   },
-  {
-    id: 5,
-    name: "گیت‌هاب",
-    url: "https://github.com",
-    favicon: "https://www.google.com/s2/favicons?sz=64&domain=github.com",
-  },
-  {
-    id: 6,
-    name: "ردیت",
-    url: "https://www.reddit.com",
-    favicon: "https://www.google.com/s2/favicons?sz=64&domain=reddit.com",
-  },
+];
+
+const previousDefaultShortcuts = [
+  ["گوگل", "https://www.google.com"],
+  ["یوتیوب", "https://www.youtube.com"],
+  ["جیمیل", "https://mail.google.com"],
+  ["تلگرام", "https://web.telegram.org"],
+  ["گیت‌هاب", "https://github.com"],
+  ["ردیت", "https://www.reddit.com"],
 ];
 
 function loadShortcuts(): ShortcutItem[] {
@@ -58,13 +55,23 @@ function loadShortcuts(): ShortcutItem[] {
 
     if (!Array.isArray(parsed)) return defaultShortcuts;
 
-    return parsed.filter(
+    const validShortcuts = parsed.filter(
       (item): item is ShortcutItem =>
         typeof item.id === "number" &&
         typeof item.name === "string" &&
         typeof item.url === "string" &&
         typeof item.favicon === "string",
     );
+
+    const isPreviousDefault =
+      validShortcuts.length === previousDefaultShortcuts.length &&
+      validShortcuts.every(
+        (item, index) =>
+          item.name === previousDefaultShortcuts[index][0] &&
+          item.url === previousDefaultShortcuts[index][1],
+      );
+
+    return isPreviousDefault ? defaultShortcuts : validShortcuts;
   } catch {
     return defaultShortcuts;
   }

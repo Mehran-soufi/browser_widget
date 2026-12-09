@@ -1,75 +1,30 @@
-# React + TypeScript + Vite
+# وقت‌نگار
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+داشبورد شخصی برای مدیریت زمان، کارهای روزانه و عادت‌ها در قالب افزونهٔ مرورگر.
 
-Currently, two official plugins are available:
+## امکانات
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- نمایش ساعت، تاریخ و وضعیت آب‌وهوا
+- میانبرهای وب قابل افزودن، ویرایش و حذف
+- مدیریت کارها، عادت‌ها و یادداشت‌ها
+- ویجت‌های قابل تنظیم و تایمر تمرکز
+- تنظیم شهر و واحد دما
 
-## React Compiler
+## حریم خصوصی و داده‌ها
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+تنظیمات، میانبرها، کارها، عادت‌ها و یادداشت‌ها در فضای ذخیره‌سازی محلی مرورگر نگهداری می‌شوند. برنامه برای دریافت آب‌وهوا و جست‌وجوی شهر از Open-Meteo، برای داده‌های تقویم و قیمت از فایل‌های عمومی GitHub و برای آیکن میانبرها از سرویس favicon گوگل درخواست شبکه می‌فرستد. این پروژه حساب کاربری یا سرور اختصاصی ندارد.
 
-## Expanding the ESLint configuration
+## توسعه
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## بررسی و ساخت
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run lint
+npm run build
+npm run zip
 ```

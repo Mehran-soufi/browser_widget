@@ -298,16 +298,6 @@ export default function Header() {
         <button
           className="header__action"
           type="button"
-          aria-label="اعلان‌ها"
-          title="اعلان‌ها"
-        >
-          ♧
-          <span className="header__notification-dot" />
-        </button>
-
-        <button
-          className="header__action"
-          type="button"
           onClick={toggleTheme}
           aria-label="تغییر تم"
           title="تغییر تم"
@@ -315,14 +305,6 @@ export default function Header() {
           {resolvedTheme === "dark" ? "☀" : "☾"}
         </button>
 
-        <button
-          className="header__profile"
-          type="button"
-          aria-label="پروفایل"
-          title="پروفایل"
-        >
-          م
-        </button>
       </div>
     </header>
   );
