@@ -129,7 +129,7 @@
 
 .sidebar__bottom {
   margin-top: auto;
-  padding: 12px;
+  padding: 12px 12px 28px;
   border-top: 1px solid var(--color-border);
 }
 

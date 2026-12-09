@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
 import {
-  WEATHER_CITIES,
   WEATHER_CITY_CHANGED_EVENT,
   WEATHER_CITY_STORAGE_KEY,
   fetchWeather,
+  readWeatherCity,
   type WeatherCity,
   type WeatherData,
 } from "./weather/weatherService";
+import { formatTemperature, getWeatherCondition } from "./weather/weatherUtils";
+import { useSettings } from "./settings/useSettings";
 
 type SpeechRecognitionResult = {
   transcript: string;
@@ -33,6 +35,7 @@ type SpeechRecognitionWindow = Window & {
 };
 
 export default function Header() {
+  const { settings } = useSettings();
   const [time, setTime] = useState(new Date());
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     try {
@@ -66,15 +69,10 @@ export default function Header() {
   useEffect(() => {
     let controller: AbortController | null = null;
 
-    const loadWeather = (cityId: string | null) => {
-      const selectedCity =
-        WEATHER_CITIES.find((item) => item.id === cityId) ??
-        WEATHER_CITIES.find((item) => item.id === "tehran");
-
-      if (!selectedCity) return;
-
+    const loadWeather = (selectedCity: WeatherCity) => {
       controller?.abort();
       controller = new AbortController();
+      setWeatherSummary(null);
 
       fetchWeather(selectedCity, controller.signal)
         .then((data) => {
@@ -90,17 +88,15 @@ export default function Header() {
         });
     };
 
-    const savedCity = localStorage.getItem(WEATHER_CITY_STORAGE_KEY);
-    loadWeather(savedCity);
+    loadWeather(readWeatherCity());
 
-    const handleCityChange = (event: Event) => {
-      const customEvent = event as CustomEvent<string>;
-      loadWeather(customEvent.detail);
+    const handleCityChange = () => {
+      loadWeather(readWeatherCity());
     };
 
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === WEATHER_CITY_STORAGE_KEY) {
-        loadWeather(event.newValue);
+        loadWeather(readWeatherCity());
       }
     };
 
@@ -234,21 +230,17 @@ export default function Header() {
         {weatherSummary && (
           <div className="header__weather">
             <span className="header__weather-icon" aria-hidden="true">
-              {weatherSummary.data.current.weather_code === 0
-                ? "☀️"
-                : weatherSummary.data.current.weather_code <= 3
-                  ? "🌤️"
-                  : weatherSummary.data.current.weather_code >= 95
-                    ? "⛈️"
-                    : "🌧️"}
+              {getWeatherCondition(
+                weatherSummary.data.current.weather_code,
+              ).icon}
             </span>
 
             <div className="header__weather-info">
               <strong className="header__weather-temperature">
-                {Math.round(
+                {formatTemperature(
                   weatherSummary.data.current.temperature_2m,
-                ).toLocaleString("fa-IR")}
-                °
+                  settings.temperatureUnit,
+                )}
               </strong>
 
               <span className="header__weather-city">
