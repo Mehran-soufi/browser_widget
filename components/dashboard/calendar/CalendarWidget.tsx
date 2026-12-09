@@ -6,18 +6,25 @@ import {
   getJalaliWeekday,
   getMonthName,
   getTodayJalali,
+  getTodayGregorian,
   toPersianDigits,
+  getGregorianMonthLength,
+  getGregorianWeekday,
+  getGregorianMonthName,
+  getJalaliYearsForGregorianMonth,
+  getGregorianDateFromJalaliKey,
 } from "./calendarUtils";
 import { getCalendarEvents, type CalendarEvent } from "./calendarData";
+import { useSettings } from "../settings/useSettings";
 
-const WEEK_DAYS = [
-  "شنبه",
+const WEEK_DAYS_FROM_SUNDAY = [
   "یکشنبه",
   "دوشنبه",
   "سه‌شنبه",
   "چهارشنبه",
   "پنجشنبه",
   "جمعه",
+  "شنبه",
 ];
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -30,73 +37,105 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export default function CalendarWidget() {
-  const today = getTodayJalali();
+  const { settings } = useSettings();
+  const isPersianCalendar = settings.calendarType === "persian";
+  const today = isPersianCalendar ? getTodayJalali() : getTodayGregorian();
+  const weekStartIndex = settings.weekStartsOn === "sunday" ? 0 : 6;
+  const weekDays = Array.from({ length: 7 }, (_, index) =>
+    WEEK_DAYS_FROM_SUNDAY[(weekStartIndex + index) % 7],
+  );
 
-  const [visibleMonth, setVisibleMonth] = useState({
+  const [monthView, setMonthView] = useState(() => ({
+    calendarType: settings.calendarType,
     year: today.year,
     month: today.month,
-  });
+  }));
+  const visibleMonth =
+    monthView.calendarType === settings.calendarType
+      ? monthView
+      : { year: today.year, month: today.month };
 
-  const [selectedDate, setSelectedDate] = useState(formatJalaliDate(today));
+  const [selectedView, setSelectedView] = useState(() => ({
+    calendarType: settings.calendarType,
+    date: formatJalaliDate(today),
+  }));
+  const selectedDate =
+    selectedView.calendarType === settings.calendarType
+      ? selectedView.date
+      : formatJalaliDate(today);
 
   const [events, setEvents] = useState<CalendarEvent[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedEventsKey, setLoadedEventsKey] = useState<string | null>(null);
   const [error, setError] = useState("");
+
+  const eventsYears = isPersianCalendar
+    ? [visibleMonth.year]
+    : getJalaliYearsForGregorianMonth(visibleMonth.year, visibleMonth.month);
+  const eventsKey = eventsYears.join(":");
 
   useEffect(() => {
     let active = true;
 
-    getCalendarEvents(visibleMonth.year)
-      .then((result) => {
+    Promise.all(
+      eventsKey.split(":").map((year) => getCalendarEvents(Number(year))),
+    )
+      .then((yearEvents) => {
         if (active) {
-          setEvents(result);
+          setEvents(yearEvents.flat());
+          setLoadedEventsKey(eventsKey);
           setError("");
         }
       })
       .catch(() => {
         if (active) {
           setError("دریافت مناسبت‌ها با خطا مواجه شد.");
+          setLoadedEventsKey(eventsKey);
         }
       })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
 
     return () => {
       active = false;
     };
-  }, [visibleMonth.year]);
+  }, [eventsKey]);
 
-  const daysInMonth = getJalaliMonthLength(
-    visibleMonth.year,
-    visibleMonth.month,
-  );
+  const loading = loadedEventsKey !== eventsKey;
 
-  const firstWeekday = getJalaliWeekday(
-    visibleMonth.year,
-    visibleMonth.month,
-    1,
-  );
+  const daysInMonth = isPersianCalendar
+    ? getJalaliMonthLength(visibleMonth.year, visibleMonth.month)
+    : getGregorianMonthLength(visibleMonth.year, visibleMonth.month);
 
-  // در تقویم فارسی، شنبه ابتدای هفته است.
-  const firstDayOffset = (firstWeekday + 1) % 7;
+  const firstWeekday = isPersianCalendar
+    ? getJalaliWeekday(visibleMonth.year, visibleMonth.month, 1)
+    : getGregorianWeekday(visibleMonth.year, visibleMonth.month, 1);
+
+  const firstDayOffset = (firstWeekday - weekStartIndex + 7) % 7;
 
   const days = useMemo(
     () => Array.from({ length: daysInMonth }, (_, index) => index + 1),
     [daysInMonth],
   );
 
-  const selectedEvents = events.filter((event) => event.date === selectedDate);
+  const eventDateForCalendar = (event: CalendarEvent) =>
+    isPersianCalendar
+      ? event.date
+      : getGregorianDateFromJalaliKey(event.date);
+  const selectedEvents = events.filter(
+    (event) => eventDateForCalendar(event) === selectedDate,
+  );
 
   const goToMonth = (offset: number) => {
-    const next = changeJalaliMonth(
-      visibleMonth.year,
-      visibleMonth.month,
-      offset,
-    );
+    const next = isPersianCalendar
+      ? changeJalaliMonth(visibleMonth.year, visibleMonth.month, offset)
+      : (() => {
+          const date = new Date(visibleMonth.year, visibleMonth.month - 1 + offset, 1);
+          return { year: date.getFullYear(), month: date.getMonth() + 1 };
+        })();
 
-    setVisibleMonth(next);
-    setSelectedDate(`${next.year}-${String(next.month).padStart(2, "0")}-01`);
+    setMonthView({ calendarType: settings.calendarType, ...next });
+    setSelectedView({
+      calendarType: settings.calendarType,
+      date: `${next.year}-${String(next.month).padStart(2, "0")}-01`,
+    });
   };
 
   const isToday = (day: number) =>
@@ -107,9 +146,13 @@ export default function CalendarWidget() {
   const getDayEvents = (day: number) =>
     events.filter(
       (event) =>
-        event.date ===
+        eventDateForCalendar(event) ===
         `${visibleMonth.year}-${String(visibleMonth.month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
     );
+
+  const monthName = isPersianCalendar
+    ? getMonthName(visibleMonth.month)
+    : getGregorianMonthName(visibleMonth.year, visibleMonth.month);
 
   return (
     <section className="calendar-widget">
@@ -117,7 +160,7 @@ export default function CalendarWidget() {
         <div>
           <h3 className="calendar-widget__title">تقویم</h3>
           <span className="calendar-widget__subtitle">
-            تقویم شمسی و مناسبت‌ها
+            تقویم {isPersianCalendar ? "شمسی" : "میلادی"} و مناسبت‌ها
           </span>
         </div>
 
@@ -131,7 +174,7 @@ export default function CalendarWidget() {
           </button>
 
           <span>
-            {getMonthName(visibleMonth.month)}{" "}
+            {monthName}{" "}
             {toPersianDigits(visibleMonth.year)}
           </span>
 
@@ -146,7 +189,7 @@ export default function CalendarWidget() {
       </div>
 
       <div className="calendar-widget__weekdays">
-        {WEEK_DAYS.map((day) => (
+        {weekDays.map((day) => (
           <span key={day}>{day.slice(0, 1)}</span>
         ))}
       </div>
@@ -175,7 +218,9 @@ export default function CalendarWidget() {
               ]
                 .filter(Boolean)
                 .join(" ")}
-              onClick={() => setSelectedDate(date)}
+              onClick={() =>
+                setSelectedView({ calendarType: settings.calendarType, date })
+              }
               title={dayEvents.map((event) => event.title.fa).join("، ")}
             >
               <span>{toPersianDigits(day)}</span>

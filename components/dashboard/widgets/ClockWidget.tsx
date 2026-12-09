@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { useSettings } from "../settings/useSettings";
 
 type ClockMode = "digital" | "analog";
 
 export default function ClockWidget() {
+  const { settings } = useSettings();
   const [now, setNow] = useState(() => new Date());
   const [mode, setMode] = useState<ClockMode>("digital");
 
@@ -18,17 +20,19 @@ export default function ClockWidget() {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
-    hour12: false,
+    hour12: settings.timeFormat === "12",
   }).format(now);
 
-  const jalaliDate = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  const calendar = settings.calendarType === "persian" ? "persian" : "gregory";
+  const primaryDate = new Intl.DateTimeFormat(`fa-IR-u-ca-${calendar}`, {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
   }).format(now);
 
-  const gregorianDate = new Intl.DateTimeFormat("fa-IR-u-ca-gregory", {
+  const secondaryCalendar = calendar === "persian" ? "gregory" : "persian";
+  const secondaryDate = new Intl.DateTimeFormat(`fa-IR-u-ca-${secondaryCalendar}`, {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -136,13 +140,17 @@ export default function ClockWidget() {
 
       <div className="clock-widget__dates">
         <div className="clock-widget__date-item">
-          <span className="clock-widget__date-label">تاریخ شمسی</span>
-          <strong>{jalaliDate}</strong>
+          <span className="clock-widget__date-label">
+            تاریخ {calendar === "persian" ? "شمسی" : "میلادی"} (پیش‌فرض)
+          </span>
+          <strong>{primaryDate}</strong>
         </div>
 
         <div className="clock-widget__date-item">
-          <span className="clock-widget__date-label">تاریخ میلادی</span>
-          <strong>{gregorianDate}</strong>
+          <span className="clock-widget__date-label">
+            تاریخ {secondaryCalendar === "persian" ? "شمسی" : "میلادی"}
+          </span>
+          <strong>{secondaryDate}</strong>
         </div>
       </div>
     </section>

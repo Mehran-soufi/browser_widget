@@ -8,16 +8,14 @@ import {
   subscribeToDashboardData,
 } from "./dashboardStorage";
 
-import ClockWidget from "./widgets/ClockWidget";
 import TasksWidget from "./widgets/TasksWidget";
 import NotesWidget from "./widgets/NotesWidget";
 import HabitsWidget from "./widgets/HabitsWidget";
-import WeatherWidget from "./widgets/WeatherWidget";
-import PricesWidget from "./widgets/PricesWidget";
 
 import Shortcuts from "./Shortcuts";
 import CalendarWidget from "./calendar/CalendarWidget";
 import PomodoroWidget from "./pomodoro/PomodoroWidget";
+import DashboardWidgetPreview from "./widgets/DashboardWidgetPreview";
 
 import WeatherPage from "./weather/WeatherPage";
 import PricesPage from "./prices/PricesPage";
@@ -31,6 +29,7 @@ type WorkspaceProps = {
   activeSection: DashboardSection;
   onToggleWidget: (id: number) => void;
   onMoveWidget: (id: number, direction: -1 | 1) => void;
+  onNavigate: (section: DashboardSection) => void;
 };
 
 type Task = {
@@ -219,6 +218,7 @@ export default function Workspace({
   onRemoveWidget,
   onToggleWidget,
   onMoveWidget,
+  onNavigate,
   activeSection,
 }: WorkspaceProps) {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -294,7 +294,7 @@ export default function Workspace({
   // Other dashboard sections
   if (activeSection !== "dashboard") {
     return (
-      <main className="workspace" dir="rtl">
+      <main className="workspace workspace--section" dir="rtl">
         <section className="workspace__welcome">
           <div>
             <span className="workspace__eyebrow">فضای کاری من</span>
@@ -307,10 +307,10 @@ export default function Workspace({
           </div>
         </section>
 
-        <section className="workspace__widgets">
-          <div className="workspace__widget-grid">
+        <section className="workspace__widgets workspace__widgets--page">
+          <div className="workspace__widget-grid workspace__widget-grid--page">
             <article
-              className={`workspace__widget workspace__widget--${activeSection}`}
+              className={`workspace__widget workspace__widget--page workspace__widget--${activeSection}`}
             >
               {activeSection === "tasks" ? (
                 <TasksWidget />
@@ -420,7 +420,7 @@ export default function Workspace({
           <div className="workspace__widget-grid">
             {visibleWidgets.map((widget) => (
               <article
-                className={`workspace__widget workspace__widget--${widget.type}`}
+                className={`workspace__widget workspace__widget--compact workspace__widget--${widget.type}`}
                 key={widget.id}
               >
                 <div className="workspace__widget-top">
@@ -437,23 +437,14 @@ export default function Workspace({
                   </button>
                 </div>
 
-                {widget.type === "clock" ? (
-                  <ClockWidget />
-                ) : widget.type === "tasks" ? (
-                  <TasksWidget />
-                ) : widget.type === "notes" ? (
-                  <NotesWidget />
-                ) : widget.type === "habits" ? (
-                  <HabitsWidget />
-                ) : widget.type === "calendar" ? (
-                  <CalendarWidget />
-                ) : widget.type === "pomodoro" ? (
-                  <PomodoroWidget />
-                ) : widget.type === "weather" ? (
-                  <WeatherWidget />
-                ) : widget.type === "prices" ? (
-                  <PricesWidget />
-                ) : null}
+                {widget.type === "pomodoro" ? (
+                  <PomodoroWidget compact />
+                ) : (
+                  <DashboardWidgetPreview
+                    widget={widget}
+                    onNavigate={onNavigate}
+                  />
+                )}
               </article>
             ))}
           </div>
@@ -492,23 +483,36 @@ export default function Workspace({
             </div>
 
             <div className="widget-picker__grid">
-              {widgetOptions.map((option) => (
-                <button
-                  className="widget-picker__option"
-                  type="button"
-                  key={option.type}
-                  onClick={() => handleAddWidget(option.type)}
-                >
-                  <span className="widget-picker__icon">{option.icon}</span>
+              {widgetOptions.map((option) => {
+                const alreadyAdded = widgets.some(
+                  (widget) => widget.type === option.type,
+                );
 
-                  <span className="widget-picker__content">
-                    <strong>{option.title}</strong>
-                    <small>{option.description}</small>
-                  </span>
+                return (
+                  <button
+                    className={`widget-picker__option${alreadyAdded ? " widget-picker__option--added" : ""}`}
+                    type="button"
+                    key={option.type}
+                    onClick={() => handleAddWidget(option.type)}
+                    disabled={alreadyAdded}
+                  >
+                    <span className="widget-picker__icon">{option.icon}</span>
 
-                  <span className="widget-picker__plus">＋</span>
-                </button>
-              ))}
+                    <span className="widget-picker__content">
+                      <strong>{option.title}</strong>
+                      <small>
+                        {alreadyAdded
+                          ? "از قبل در داشبورد هست"
+                          : option.description}
+                      </small>
+                    </span>
+
+                    <span className="widget-picker__plus" aria-hidden="true">
+                      {alreadyAdded ? "✓" : "＋"}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </section>
         </div>

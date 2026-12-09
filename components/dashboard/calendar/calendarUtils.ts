@@ -50,6 +50,47 @@ function getGregorianDate(
     throw new Error(`تاریخ شمسی نامعتبر است: ${year}/${month}/${day}`);
 }
 
+export function getGregorianDateFromJalaliKey(value: string): string {
+    const [year, month, day] = value.split("-").map(Number);
+    const date = getGregorianDate(year, month, day);
+
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
+export function getTodayGregorian(): JalaliDate {
+    const today = new Date();
+
+    return {
+        year: today.getFullYear(),
+        month: today.getMonth() + 1,
+        day: today.getDate(),
+    };
+}
+
+export function getGregorianMonthLength(year: number, month: number): number {
+    return new Date(year, month, 0).getDate();
+}
+
+export function getGregorianWeekday(year: number, month: number, day: number): number {
+    return new Date(year, month - 1, day).getDay();
+}
+
+export function getJalaliYearsForGregorianMonth(year: number, month: number): number[] {
+    const firstDayYear = getJalaliParts(new Date(year, month - 1, 1)).year;
+    const lastDay = getGregorianMonthLength(year, month);
+    const lastDayYear = getJalaliParts(new Date(year, month - 1, lastDay)).year;
+
+    return firstDayYear === lastDayYear
+        ? [firstDayYear]
+        : [firstDayYear, lastDayYear];
+}
+
+export function getGregorianMonthName(year: number, month: number): string {
+    return new Intl.DateTimeFormat("fa-IR-u-ca-gregory", {
+        month: "long",
+    }).format(new Date(year, month - 1, 15));
+}
+
 export function toPersianDigits(value: number | string): string {
     return String(value).replace(/\d/g, (digit) => {
         return PERSIAN_DIGITS[Number(digit)] ?? digit;

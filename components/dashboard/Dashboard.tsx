@@ -75,7 +75,11 @@ export default function Dashboard() {
       id: Date.now(),
     };
 
-    setWidgets((current) => [...current, newWidget]);
+    setWidgets((current) =>
+      current.some((widget) => widget.type === type)
+        ? current
+        : [...current, newWidget],
+    );
   };
 
   const removeWidget = (id: number) => {
@@ -128,6 +132,7 @@ export default function Dashboard() {
             onRemoveWidget={removeWidget}
             onToggleWidget={toggleWidget}
             onMoveWidget={moveWidget}
+            onNavigate={setActiveSection}
             activeSection={activeSection}
           />
         </div>

@@ -35,17 +35,8 @@ type SpeechRecognitionWindow = Window & {
 };
 
 export default function Header() {
-  const { settings } = useSettings();
+  const { settings, setTheme } = useSettings();
   const [time, setTime] = useState(new Date());
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    try {
-      const savedTheme = localStorage.getItem("vaghtnegar-theme");
-
-      return savedTheme === "light" ? "light" : "dark";
-    } catch {
-      return "dark";
-    }
-  });
   const [searchQuery, setSearchQuery] = useState("");
   const [isListening, setIsListening] = useState(false);
 
@@ -114,10 +105,6 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-
-  useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -133,26 +120,24 @@ export default function Header() {
   const formattedTime = new Intl.DateTimeFormat("fa-IR", {
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hour12: settings.timeFormat === "12",
   }).format(time);
 
-  const formattedDate = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  const calendar = settings.calendarType === "persian" ? "persian" : "gregory";
+  const resolvedTheme =
+    settings.theme === "system"
+      ? window.matchMedia("(prefers-color-scheme: light)").matches
+        ? "light"
+        : "dark"
+      : settings.theme;
+  const formattedDate = new Intl.DateTimeFormat(`fa-IR-u-ca-${calendar}`, {
     weekday: "long",
     day: "numeric",
     month: "long",
   }).format(time);
 
   const toggleTheme = () => {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-
-    setTheme(nextTheme);
-    document.documentElement.dataset.theme = nextTheme;
-
-    try {
-      localStorage.setItem("vaghtnegar-theme", nextTheme);
-    } catch {
-      // اگر ذخیره‌سازی در دسترس نبود، تغییر تم همچنان اعمال می‌شود.
-    }
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
   };
 
   const handleSearch = (event?: React.FormEvent<HTMLFormElement>) => {
@@ -327,7 +312,7 @@ export default function Header() {
           aria-label="تغییر تم"
           title="تغییر تم"
         >
-          {theme === "dark" ? "☀" : "☾"}
+          {resolvedTheme === "dark" ? "☀" : "☾"}
         </button>
 
         <button

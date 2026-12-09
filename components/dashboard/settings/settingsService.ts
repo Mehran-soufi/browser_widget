@@ -10,11 +10,17 @@ export type AccentColor =
     | "rose";
 
 export type TemperatureUnit = "celsius" | "fahrenheit";
+export type TimeFormat = "12" | "24";
+export type CalendarType = "persian" | "gregorian";
+export type WeekStart = "saturday" | "sunday";
 
 export type AppSettings = {
     theme: AppTheme;
     accentColor: AccentColor;
     temperatureUnit: TemperatureUnit;
+    timeFormat: TimeFormat;
+    calendarType: CalendarType;
+    weekStartsOn: WeekStart;
 };
 
 export const SETTINGS_STORAGE_KEY = "vaghtnegar-settings";
@@ -23,6 +29,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
     theme: "dark",
     accentColor: "teal",
     temperatureUnit: "celsius",
+    timeFormat: "24",
+    calendarType: "persian",
+    weekStartsOn: "saturday",
 };
 
 export const ACCENT_COLORS: {
@@ -102,6 +111,18 @@ function isTemperatureUnit(value: unknown): value is TemperatureUnit {
     return value === "celsius" || value === "fahrenheit";
 }
 
+function isTimeFormat(value: unknown): value is TimeFormat {
+    return value === "12" || value === "24";
+}
+
+function isCalendarType(value: unknown): value is CalendarType {
+    return value === "persian" || value === "gregorian";
+}
+
+function isWeekStart(value: unknown): value is WeekStart {
+    return value === "saturday" || value === "sunday";
+}
+
 export function readSettings(): AppSettings {
     try {
         const saved = localStorage.getItem(SETTINGS_STORAGE_KEY);
@@ -124,6 +145,18 @@ export function readSettings(): AppSettings {
                     temperatureUnit: isTemperatureUnit(value.temperatureUnit)
                         ? value.temperatureUnit
                         : DEFAULT_SETTINGS.temperatureUnit,
+
+                    timeFormat: isTimeFormat(value.timeFormat)
+                        ? value.timeFormat
+                        : DEFAULT_SETTINGS.timeFormat,
+
+                    calendarType: isCalendarType(value.calendarType)
+                        ? value.calendarType
+                        : DEFAULT_SETTINGS.calendarType,
+
+                    weekStartsOn: isWeekStart(value.weekStartsOn)
+                        ? value.weekStartsOn
+                        : DEFAULT_SETTINGS.weekStartsOn,
                 };
             }
         }

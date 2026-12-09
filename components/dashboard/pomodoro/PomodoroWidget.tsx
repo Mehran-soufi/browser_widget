@@ -114,7 +114,7 @@ function showCompletionNotification(mode: PomodoroMode) {
   }
 }
 
-export default function PomodoroWidget() {
+export default function PomodoroWidget({ compact = false }: { compact?: boolean }) {
   const [settings, setSettings] = useState<PomodoroSettingsType>(
     readPomodoroSettings(),
   );
@@ -256,7 +256,7 @@ export default function PomodoroWidget() {
   }
 
   return (
-    <div className="pomodoro">
+    <div className={`pomodoro${compact ? " pomodoro--compact" : ""}`}>
       <div className="pomodoro__modes">
         {(Object.keys(POMODORO_MODES) as PomodoroMode[]).map((item) => (
           <button
@@ -306,32 +306,46 @@ export default function PomodoroWidget() {
           </button>
         )}
 
-        <button
-          type="button"
-          className="pomodoro__button"
-          onClick={resetTimer}
-          title="بازنشانی تایمر"
-        >
-          بازنشانی
-        </button>
+        {compact ? (
+          <button
+            type="button"
+            className="pomodoro__button pomodoro__button--settings"
+            onClick={() => setIsSettingsOpen(true)}
+            title="تنظیمات تایمر"
+            aria-label="تنظیمات تایمر"
+          >
+            ⚙
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="pomodoro__button"
+              onClick={resetTimer}
+              title="بازنشانی تایمر"
+            >
+              بازنشانی
+            </button>
 
-        <button
-          type="button"
-          className="pomodoro__button"
-          onClick={skipMode}
-          title="رفتن به مرحله بعد"
-        >
-          مرحله بعد
-        </button>
+            <button
+              type="button"
+              className="pomodoro__button"
+              onClick={skipMode}
+              title="رفتن به مرحله بعد"
+            >
+              مرحله بعد
+            </button>
 
-        <button
-          type="button"
-          className="pomodoro__button"
-          onClick={() => setIsSettingsOpen(true)}
-          title="تنظیمات تایمر"
-        >
-          تنظیمات
-        </button>
+            <button
+              type="button"
+              className="pomodoro__button"
+              onClick={() => setIsSettingsOpen(true)}
+              title="تنظیمات تایمر"
+            >
+              تنظیمات
+            </button>
+          </>
+        )}
       </div>
 
       <div className="pomodoro__stats">

@@ -8,12 +8,16 @@ import {
 
 import {
   applySettings,
+  DEFAULT_SETTINGS,
   readSettings,
   saveSettings,
   type AccentColor,
   type AppSettings,
   type AppTheme,
   type TemperatureUnit,
+  type TimeFormat,
+  type CalendarType,
+  type WeekStart,
 } from "./settingsService";
 
 import { SettingsContext } from "./settingsContext";
@@ -31,6 +35,27 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const setTemperatureUnit = useCallback((temperatureUnit: TemperatureUnit) => {
     setSettings((current) => ({ ...current, temperatureUnit }));
+  }, []);
+
+  const setTimeFormat = useCallback((timeFormat: TimeFormat) => {
+    setSettings((current) => ({ ...current, timeFormat }));
+  }, []);
+
+  const setCalendarType = useCallback((calendarType: CalendarType) => {
+    setSettings((current) => ({ ...current, calendarType }));
+  }, []);
+
+  const setWeekStartsOn = useCallback((weekStartsOn: WeekStart) => {
+    setSettings((current) => ({ ...current, weekStartsOn }));
+  }, []);
+
+  const resetSettings = useCallback(() => {
+    try {
+      localStorage.removeItem("vaghtnegar-theme");
+    } catch {
+      // تنظیمات پیش‌فرض در حافظه همچنان اعمال می‌شوند.
+    }
+    setSettings(DEFAULT_SETTINGS);
   }, []);
 
   useEffect(() => {
@@ -58,8 +83,21 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setTheme,
       setAccentColor,
       setTemperatureUnit,
+      setTimeFormat,
+      setCalendarType,
+      setWeekStartsOn,
+      resetSettings,
     }),
-    [settings, setTheme, setAccentColor, setTemperatureUnit],
+    [
+      settings,
+      setTheme,
+      setAccentColor,
+      setTemperatureUnit,
+      setTimeFormat,
+      setCalendarType,
+      setWeekStartsOn,
+      resetSettings,
+    ],
   );
 
   return (

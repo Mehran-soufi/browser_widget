@@ -5,6 +5,9 @@ import type {
     AppSettings,
     AppTheme,
     TemperatureUnit,
+    TimeFormat,
+    CalendarType,
+    WeekStart,
 } from "./settingsService";
 
 export type SettingsContextValue = {
@@ -12,6 +15,10 @@ export type SettingsContextValue = {
     setTheme: (theme: AppTheme) => void;
     setAccentColor: (color: AccentColor) => void;
     setTemperatureUnit: (unit: TemperatureUnit) => void;
+    setTimeFormat: (format: TimeFormat) => void;
+    setCalendarType: (type: CalendarType) => void;
+    setWeekStartsOn: (day: WeekStart) => void;
+    resetSettings: () => void;
 };
 
 export const SettingsContext =
