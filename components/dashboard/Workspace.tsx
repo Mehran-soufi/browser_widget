@@ -29,6 +29,8 @@ type WorkspaceProps = {
   onAddWidget: (type: WidgetType) => void;
   onRemoveWidget: (id: number) => void;
   activeSection: DashboardSection;
+  onToggleWidget: (id: number) => void;
+  onMoveWidget: (id: number, direction: -1 | 1) => void;
 };
 
 type Task = {
@@ -137,6 +139,16 @@ const sectionDescriptions: Record<
   settings: "مدیریت تنظیمات و شخصی‌سازی وقت‌نگار",
 };
 
+const sectionIcons: Record<Exclude<DashboardSection, "dashboard">, string> = {
+  tasks: "☷",
+  calendar: "▦",
+  notes: "▤",
+  habits: "◷",
+  weather: "☀",
+  prices: "◈",
+  settings: "⚙",
+};
+
 function getTodayKey() {
   const now = new Date();
 
@@ -205,10 +217,15 @@ export default function Workspace({
   widgets,
   onAddWidget,
   onRemoveWidget,
+  onToggleWidget,
+  onMoveWidget,
   activeSection,
 }: WorkspaceProps) {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [stats, setStats] = useState<DashboardStats>(getDashboardStats);
+
+  // فقط ویجت‌های فعال در داشبورد نمایش داده می‌شوند.
+  const visibleWidgets = widgets.filter((widget) => widget.visible !== false);
 
   useEffect(() => {
     const updateStats = () => {
@@ -225,35 +242,18 @@ export default function Workspace({
     setIsPickerOpen(false);
   };
 
+  // Settings
   if (activeSection === "settings") {
-    return <SettingsPage />;
+    return (
+      <SettingsPage
+        widgets={widgets}
+        onToggleWidget={onToggleWidget}
+        onMoveWidget={onMoveWidget}
+      />
+    );
   }
 
-  const summaryItems = [
-    {
-      id: "tasks",
-      title: "وظایف امروز",
-      value: stats.tasks.toLocaleString("fa-IR"),
-      description: `${stats.completedTasks.toLocaleString("fa-IR")} انجام‌شده از ${stats.tasks.toLocaleString("fa-IR")} وظیفه`,
-      icon: "☷",
-    },
-    {
-      id: "habits",
-      title: "عادت‌ها",
-      value: stats.habits.toLocaleString("fa-IR"),
-      description: `${stats.completedHabits.toLocaleString("fa-IR")} انجام‌شده امروز از ${stats.habits.toLocaleString("fa-IR")} عادت`,
-      icon: "◷",
-    },
-    {
-      id: "notes",
-      title: "یادداشت‌ها",
-      value: stats.notes.toLocaleString("fa-IR"),
-      description: "یادداشت ذخیره‌شده",
-      icon: "▤",
-    },
-  ];
-
-  // Dedicated pages
+  // Weather page
   if (activeSection === "weather") {
     return (
       <main className="workspace workspace--weather" dir="rtl">
@@ -272,6 +272,7 @@ export default function Workspace({
     );
   }
 
+  // Prices page
   if (activeSection === "prices") {
     return (
       <main className="workspace workspace--prices" dir="rtl">
@@ -292,25 +293,11 @@ export default function Workspace({
 
   // Other dashboard sections
   if (activeSection !== "dashboard") {
-    const sectionIcons: Record<
-      Exclude<DashboardSection, "dashboard">,
-      string
-    > = {
-      tasks: "☷",
-      calendar: "▦",
-      notes: "▤",
-      habits: "◷",
-      weather: "☀",
-      prices: "◈",
-      settings: "⚙",
-    };
-
     return (
       <main className="workspace" dir="rtl">
         <section className="workspace__welcome">
           <div>
             <span className="workspace__eyebrow">فضای کاری من</span>
-
             <h2>{sectionTitles[activeSection]}</h2>
             <p>{sectionDescriptions[activeSection]}</p>
           </div>
@@ -341,6 +328,30 @@ export default function Workspace({
     );
   }
 
+  const summaryItems = [
+    {
+      id: "tasks",
+      title: "وظایف امروز",
+      value: stats.tasks.toLocaleString("fa-IR"),
+      description: `${stats.completedTasks.toLocaleString("fa-IR")} انجام‌شده از ${stats.tasks.toLocaleString("fa-IR")} وظیفه`,
+      icon: "☷",
+    },
+    {
+      id: "habits",
+      title: "عادت‌ها",
+      value: stats.habits.toLocaleString("fa-IR"),
+      description: `${stats.completedHabits.toLocaleString("fa-IR")} انجام‌شده امروز از ${stats.habits.toLocaleString("fa-IR")} عادت`,
+      icon: "◷",
+    },
+    {
+      id: "notes",
+      title: "یادداشت‌ها",
+      value: stats.notes.toLocaleString("fa-IR"),
+      description: "یادداشت ذخیره‌شده",
+      icon: "▤",
+    },
+  ];
+
   // Main dashboard
   return (
     <main className="workspace" dir="rtl">
@@ -349,9 +360,7 @@ export default function Workspace({
       <section className="workspace__welcome">
         <div>
           <span className="workspace__eyebrow">فضای شخصی تو</span>
-
           <h2>امروز را با تمرکز شروع کن.</h2>
-
           <p>زمانت را مدیریت کن، به اهدافت نزدیک شو و پیشرفتت را دنبال کن.</p>
         </div>
 
@@ -363,7 +372,6 @@ export default function Workspace({
           <article className="workspace__card" key={item.id}>
             <div className="workspace__card-top">
               <span className="workspace__card-title">{item.title}</span>
-
               <span className="workspace__card-icon">{item.icon}</span>
             </div>
 
@@ -390,17 +398,27 @@ export default function Workspace({
           </button>
         </div>
 
-        {widgets.length === 0 ? (
+        {visibleWidgets.length === 0 ? (
           <div className="workspace__empty">
-            <div className="workspace__empty-icon">＋</div>
+            <div className="workspace__empty-icon">
+              {widgets.length === 0 ? "＋" : "◉"}
+            </div>
 
-            <h3>فضای کاری خودت را بساز</h3>
+            <h3>
+              {widgets.length === 0
+                ? "فضای کاری خودت را بساز"
+                : "همه ویجت‌ها مخفی هستند"}
+            </h3>
 
-            <p>با افزودن ویجت، فضای کاری خودت را شخصی‌سازی کن.</p>
+            <p>
+              {widgets.length === 0
+                ? "با افزودن ویجت، فضای کاری خودت را شخصی‌سازی کن."
+                : "از بخش تنظیمات داشبورد می‌توانی ویجت‌ها را دوباره فعال کنی."}
+            </p>
           </div>
         ) : (
           <div className="workspace__widget-grid">
-            {widgets.map((widget) => (
+            {visibleWidgets.map((widget) => (
               <article
                 className={`workspace__widget workspace__widget--${widget.type}`}
                 key={widget.id}
@@ -460,7 +478,6 @@ export default function Workspace({
             <div className="widget-picker__header">
               <div>
                 <h2 id="widget-picker-title">افزودن ویجت</h2>
-
                 <p>ویجت مورد نظرت را برای فضای کاری انتخاب کن.</p>
               </div>
 

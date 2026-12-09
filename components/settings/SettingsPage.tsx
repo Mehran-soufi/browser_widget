@@ -8,6 +8,13 @@ import DashboardSettings from "./sections/DashboardSettings";
 import TimeSettings from "./sections/TimeSettings";
 import DataSettings from "./sections/DataSettings";
 import AboutSettings from "./sections/AboutSettings";
+import type { WidgetData } from "../dashboard/Dashboard";
+
+type SettingsPageProps = {
+  widgets: WidgetData[];
+  onToggleWidget: (id: number) => void;
+  onMoveWidget: (id: number, direction: -1 | 1) => void;
+};
 
 const sectionContent: Record<
   SettingsCategory,
@@ -30,7 +37,7 @@ const sectionContent: Record<
   dashboard: {
     title: "داشبورد و ویجت‌ها",
     description: "فضای کاری خودت را مدیریت و شخصی‌سازی کن.",
-    component: <DashboardSettings />,
+    component: null,
   },
   time: {
     title: "زمان و تقویم",
@@ -49,7 +56,11 @@ const sectionContent: Record<
   },
 };
 
-export default function SettingsPage() {
+export default function SettingsPage({
+  widgets,
+  onToggleWidget,
+  onMoveWidget,
+}: SettingsPageProps) {
   const [activeCategory, setActiveCategory] =
     useState<SettingsCategory>("appearance");
 
@@ -79,7 +90,15 @@ export default function SettingsPage() {
           </header>
 
           <div className="settings-content__body">
-            {currentSection.component}
+            {activeCategory === "dashboard" ? (
+              <DashboardSettings
+                widgets={widgets}
+                onToggleWidget={onToggleWidget}
+                onMoveWidget={onMoveWidget}
+              />
+            ) : (
+              currentSection.component
+            )}
           </div>
         </section>
       </div>
