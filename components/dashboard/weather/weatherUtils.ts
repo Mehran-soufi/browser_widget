@@ -1,3 +1,4 @@
+import type { TemperatureUnit } from "../settings/settingsService";
 
 export function getWeatherCondition(code: number) {
     if (code === 0) return { title: "آسمان صاف", icon: "☀️" };
@@ -24,8 +25,23 @@ export function getWeatherCondition(code: number) {
     return { title: "وضعیت نامشخص", icon: "🌡️" };
 }
 
-export function formatTemperature(value: number) {
-    return `${Math.round(value).toLocaleString("fa-IR")}°`;
+export function convertTemperature(
+    value: number,
+    unit: TemperatureUnit,
+): number {
+    return unit === "fahrenheit"
+        ? (value * 9) / 5 + 32
+        : value;
+}
+
+export function formatTemperature(
+    value: number,
+    unit: TemperatureUnit = "celsius",
+): string {
+    const converted = convertTemperature(value, unit);
+    const symbol = unit === "fahrenheit" ? "F" : "C";
+
+    return `${Math.round(converted).toLocaleString("fa-IR")}°${symbol}`;
 }
 
 export function formatWeatherHour(value: string) {

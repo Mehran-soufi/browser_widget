@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
+
 import {
   DEFAULT_WEATHER_CITY,
   WEATHER_CITIES,
   fetchWeather,
+  readWeatherCity,
+  saveWeatherCity,
   type WeatherCity,
   type WeatherData,
-  WEATHER_CITY_STORAGE_KEY,
   WEATHER_CITY_CHANGED_EVENT,
 } from "../weather/weatherService";
 
@@ -13,41 +15,67 @@ import {
   getWeatherCondition,
   formatTemperature,
 } from "../weather/weatherUtils";
+import { useSettings } from "../settings/useSettings";
+
 
 function getSavedCity(): WeatherCity {
   try {
-    const savedId = localStorage.getItem(WEATHER_CITY_STORAGE_KEY);
-
-    const savedCity = WEATHER_CITIES.find((city) => city.id === savedId);
-
-    if (savedCity) {
-      return savedCity;
-    }
-
-    return DEFAULT_WEATHER_CITY;
+    return readWeatherCity();
   } catch {
     return DEFAULT_WEATHER_CITY;
   }
 }
 
 export default function WeatherWidget() {
+  const { settings } = useSettings();
+  const temperatureUnit = settings.temperatureUnit;
+
   const [city, setCity] = useState<WeatherCity>(getSavedCity);
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    function handleCityChanged(event: Event) {
+      const customEvent = event as CustomEvent<WeatherCity>;
+      const selectedCity = customEvent.detail;
+
+      if (
+        !selectedCity ||
+        typeof selectedCity.id !== "string" ||
+        typeof selectedCity.lat !== "number" ||
+        typeof selectedCity.lon !== "number"
+      ) {
+        return;
+      }
+
+      setWeather(null);
+      setLoading(true);
+      setError(false);
+      setCity(selectedCity);
+    }
+
+    window.addEventListener(WEATHER_CITY_CHANGED_EVENT, handleCityChanged);
+
+    return () => {
+      window.removeEventListener(WEATHER_CITY_CHANGED_EVENT, handleCityChanged);
+    };
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
 
     fetchWeather(city, controller.signal)
       .then((data) => {
-        if (controller.signal.aborted) return;
-        setWeather(data);
+        if (!controller.signal.aborted) {
+          setWeather(data);
+        }
       })
       .catch((err: unknown) => {
-        if (controller.signal.aborted) return;
-        setError(true);
-        console.error("Weather loading error:", err);
+        if (!controller.signal.aborted) {
+          setError(true);
+          console.error("Weather loading error:", err);
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -61,25 +89,20 @@ export default function WeatherWidget() {
   function handleCityChange(cityId: string) {
     const selectedCity = WEATHER_CITIES.find((item) => item.id === cityId);
 
-    if (selectedCity === undefined) return;
+    if (!selectedCity) return;
 
     setWeather(null);
     setLoading(true);
     setError(false);
-
     setCity(selectedCity);
 
+    saveWeatherCity(selectedCity);
+
     window.dispatchEvent(
-      new CustomEvent(WEATHER_CITY_CHANGED_EVENT, {
-        detail: selectedCity.id,
+      new CustomEvent<WeatherCity>(WEATHER_CITY_CHANGED_EVENT, {
+        detail: selectedCity,
       }),
     );
-
-    try {
-      localStorage.setItem(WEATHER_CITY_STORAGE_KEY, selectedCity.id);
-    } catch {
-      // انتخاب شهر در همین نشست همچنان قابل استفاده است.
-    }
   }
 
   const condition = weather
@@ -94,7 +117,7 @@ export default function WeatherWidget() {
         <div>
           <h3 className="weather-widget__title">آب‌وهوا</h3>
           <span className="weather-widget__location">
-            {city.name}، {city.province}
+            {city.name}، {city.country || city.province}
           </span>
         </div>
 
@@ -104,6 +127,10 @@ export default function WeatherWidget() {
           onChange={(event) => handleCityChange(event.target.value)}
           aria-label="انتخاب شهر"
         >
+          {!WEATHER_CITIES.some((item) => item.id === city.id) && (
+            <option value={city.id}>{city.name}</option>
+          )}
+
           {WEATHER_CITIES.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -145,8 +172,12 @@ export default function WeatherWidget() {
 
             <div>
               <strong className="weather-widget__temperature">
-                {formatTemperature(weather.current.temperature_2m)}
+                {formatTemperature(
+                  weather.current.temperature_2m,
+                  temperatureUnit,
+                )}
               </strong>
+
               <span className="weather-widget__condition">
                 {condition.title}
               </span>
@@ -158,6 +189,7 @@ export default function WeatherWidget() {
               کمینه:{" "}
               {formatTemperature(
                 today.temperature_2m_min[0] ?? weather.current.temperature_2m,
+                temperatureUnit,
               )}
             </span>
 
@@ -165,6 +197,7 @@ export default function WeatherWidget() {
               بیشینه:{" "}
               {formatTemperature(
                 today.temperature_2m_max[0] ?? weather.current.temperature_2m,
+                temperatureUnit,
               )}
             </span>
           </div>

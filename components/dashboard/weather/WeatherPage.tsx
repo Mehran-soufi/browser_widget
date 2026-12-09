@@ -10,6 +10,7 @@ import {
 } from "./weatherService";
 
 import {
+  convertTemperature,
   formatTemperature,
   formatWeatherDay,
   formatWeatherHour,
@@ -19,6 +20,7 @@ import {
 import WeatherCitySearch from "./WeatherCitySearch";
 
 import "./weather-page.css";
+import { useSettings } from "../settings/useSettings";
 
 function getCurrentTehranHour() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -54,6 +56,8 @@ export default function WeatherPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [chartRange, setChartRange] = useState<12 | 24>(24);
+  const { settings } = useSettings();
+  const temperatureUnit = settings.temperatureUnit;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -145,14 +149,17 @@ export default function WeatherPage() {
 
         return {
           time,
-          temperature: weather.hourly.temperature_2m[i] ?? 0,
+          temperature: convertTemperature(
+            weather.hourly.temperature_2m[i] ?? 0,
+            temperatureUnit,
+          ),
           code: weather.hourly.weather_code[i] ?? 0,
           precipitation: weather.hourly.precipitation_probability[i] ?? 0,
           humidity: weather.hourly.relative_humidity_2m[i] ?? 0,
           wind: weather.hourly.wind_speed_10m[i] ?? 0,
         };
       });
-  }, [weather, chartRange]);
+  }, [weather, chartRange, temperatureUnit]);
 
   const chartScale = useMemo(() => {
     if (hourlyForecast.length === 0) {
@@ -256,7 +263,10 @@ export default function WeatherPage() {
             </span>
 
             <strong className="weather-page__temperature">
-              {formatTemperature(weather.current.temperature_2m)}
+              {formatTemperature(
+                weather.current.temperature_2m,
+                temperatureUnit,
+              )}
             </strong>
 
             <span className="weather-page__condition">{condition.title}</span>
@@ -288,14 +298,20 @@ export default function WeatherPage() {
           <div>
             <span>بیشینه امروز</span>
             <strong>
-              {formatTemperature(today.temperature_2m_max[0] ?? 0)}
+              {formatTemperature(
+                today.temperature_2m_max[0] ?? 0,
+                temperatureUnit,
+              )}
             </strong>
           </div>
 
           <div>
             <span>کمینه امروز</span>
             <strong>
-              {formatTemperature(today.temperature_2m_min[0] ?? 0)}
+              {formatTemperature(
+                today.temperature_2m_min[0] ?? 0,
+                temperatureUnit,
+              )}
             </strong>
           </div>
         </div>
@@ -325,7 +341,7 @@ export default function WeatherPage() {
                   {itemCondition.icon}
                 </strong>
 
-                <b>{formatTemperature(item.temperature)}</b>
+                <b>{formatTemperature(item.temperature,temperatureUnit)}</b>
 
                 <small>
                   بارش {item.precipitation.toLocaleString("fa-IR")}٪
@@ -367,7 +383,9 @@ export default function WeatherPage() {
             <svg
               viewBox="0 0 800 220"
               role="img"
-              aria-label="نمودار تغییرات دما بر حسب درجه سانتی‌گراد"
+              aria-label={`نمودار تغییرات دما بر حسب ${
+                temperatureUnit === "celsius" ? "سانتی‌گراد" : "فارنهایت"
+              }`}
             >
               <defs>
                 <linearGradient
@@ -493,11 +511,11 @@ export default function WeatherPage() {
 
                 <div className="weather-page__day-temperatures">
                   <strong>
-                    {formatTemperature(today.temperature_2m_max[index] ?? 0)}
+                    {formatTemperature(today.temperature_2m_max[index] ?? 0,temperatureUnit)}
                   </strong>
 
                   <span>
-                    {formatTemperature(today.temperature_2m_min[index] ?? 0)}
+                    {formatTemperature(today.temperature_2m_min[index] ?? 0,temperatureUnit)}
                   </span>
                 </div>
               </article>
