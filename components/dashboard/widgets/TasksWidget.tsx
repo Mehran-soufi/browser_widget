@@ -1,5 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { notifyDashboardDataChanged } from "../dashboardStorage";
+import {
+  notifyDashboardDataChanged,
+  subscribeToDashboardData,
+} from "../dashboardStorage";
 
 type Task = {
   id: number;
@@ -38,6 +41,20 @@ export default function TasksWidget() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
     notifyDashboardDataChanged();
   }, [tasks]);
+
+  useEffect(
+    () =>
+      subscribeToDashboardData(() => {
+        const incoming = loadTasks();
+
+        setTasks((current) =>
+          JSON.stringify(current) === JSON.stringify(incoming)
+            ? current
+            : incoming,
+        );
+      }),
+    [],
+  );
 
   const completedCount = tasks.filter((task) => task.completed).length;
   const remainingCount = tasks.length - completedCount;

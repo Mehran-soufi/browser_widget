@@ -128,7 +128,7 @@ export default function Dashboard() {
         <Sidebar activeItem={activeSection} onSelect={setActiveSection} />
 
         <div className="dashboard__main">
-          <Header onNavigate={setActiveSection} />
+          <Header />
 
           <Workspace
             widgets={widgets}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent, KeyboardEvent } from "react";
+import type { FormEvent } from "react";
 
 import {
   WEATHER_CITY_CHANGED_EVENT,
@@ -17,166 +17,42 @@ import {
 
 import { useSettings } from "./settings/useSettings";
 
-type SearchSection = "tasks" | "notes" | "habits";
-
-type SearchResult = {
-  id: number;
-  key: string;
-  title: string;
-  description: string;
-  section: SearchSection;
-  type: string;
+type SpeechRecognitionResult = {
+  transcript: string;
 };
 
-type HeaderProps = {
-  onNavigate: (section: SearchSection) => void;
+type SpeechRecognitionEvent = {
+  results: ArrayLike<ArrayLike<SpeechRecognitionResult>>;
 };
 
-function normalizeText(value: string): string {
-  return value
-    .toLocaleLowerCase("fa")
-    .replace(/ي/g, "ی")
-    .replace(/ك/g, "ک")
-    .replace(/[\u064B-\u065F\u0670]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+type SpeechRecognitionInstance = {
+  lang: string;
+  start: () => void;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+};
 
-function searchLocalData(query: string): SearchResult[] {
-  const normalizedQuery = normalizeText(query);
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 
-  if (!normalizedQuery) return [];
+type SpeechRecognitionWindow = Window & {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
+};
 
-  const readData = (key: string): unknown[] => {
-    try {
-      const value = localStorage.getItem(key);
-      const parsed: unknown = value ? JSON.parse(value) : [];
-
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  };
-
-  const tasks = readData("vaghtnegar-tasks");
-  const notes = readData("vaghtnegar-notes");
-  const habits = readData("vaghtnegar-habits");
-
-  const results: SearchResult[] = [];
-
-  const createSnippet = (value: string, maxLength = 90) => {
-    const normalized = value.replace(/\s+/g, " ").trim();
-
-    if (normalized.length <= maxLength) return normalized;
-
-    return `${normalized.slice(0, maxLength)}...`;
-  };
-
-  // Tasks
-  for (const item of tasks) {
-    if (
-      typeof item !== "object" ||
-      item === null ||
-      !("title" in item) ||
-      typeof item.title !== "string"
-    ) {
-      continue;
-    }
-
-    if (normalizeText(item.title).includes(normalizedQuery)) {
-      const id = "id" in item && typeof item.id === "number" ? item.id : 0;
-
-      const completed =
-        "completed" in item && item.completed === true;
-
-      results.push({
-        id,
-        key: `task-${id}`,
-        title: item.title,
-        description: completed ? "وظیفه انجام‌شده" : "وظیفه در انتظار انجام",
-        section: "tasks",
-        type: "وظیفه",
-      });
-    }
-  }
-
-  // Notes
-  for (const item of notes) {
-    if (
-      typeof item !== "object" ||
-      item === null ||
-      !("title" in item) ||
-      typeof item.title !== "string"
-    ) {
-      continue;
-    }
-
-    const content =
-      "content" in item && typeof item.content === "string"
-        ? item.content
-        : "";
-
-    const searchableText = normalizeText(`${item.title} ${content}`);
-
-    if (searchableText.includes(normalizedQuery)) {
-      const id = "id" in item && typeof item.id === "number" ? item.id : 0;
-
-      results.push({
-        id,
-        key: `note-${id}`,
-        title: item.title,
-        description: createSnippet(content || "یادداشت"),
-        section: "notes",
-        type: "یادداشت",
-      });
-    }
-  }
-
-  // Habits
-  for (const item of habits) {
-    if (
-      typeof item !== "object" ||
-      item === null ||
-      !("name" in item) ||
-      typeof item.name !== "string"
-    ) {
-      continue;
-    }
-
-    if (normalizeText(item.name).includes(normalizedQuery)) {
-      const id = "id" in item && typeof item.id === "number" ? item.id : 0;
-
-      results.push({
-        id,
-        key: `habit-${id}`,
-        title: item.name,
-        description: "عادت روزانه",
-        section: "habits",
-        type: "عادت",
-      });
-    }
-  }
-
-  return results.slice(0, 10);
-}
-
-export default function Header({ onNavigate }: HeaderProps) {
+export default function Header() {
   const { settings, setTheme } = useSettings();
 
   const [time, setTime] = useState(new Date());
   const [searchQuery, setSearchQuery] = useState("");
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [activeResultIndex, setActiveResultIndex] = useState(0);
+  const [isListening, setIsListening] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const searchContainerRef = useRef<HTMLDivElement>(null);
 
   const [weatherSummary, setWeatherSummary] = useState<{
     city: WeatherCity;
     data: WeatherData;
   } | null>(null);
-
-  const searchResults = searchLocalData(searchQuery);
 
   // Clock
   useEffect(() => {
@@ -247,31 +123,12 @@ export default function Header({ onNavigate }: HeaderProps) {
         event.preventDefault();
 
         searchInputRef.current?.focus();
-        setIsSearchOpen(true);
       }
     };
 
     window.addEventListener("keydown", handleShortcut);
 
     return () => window.removeEventListener("keydown", handleShortcut);
-  }, []);
-
-  // Close search when clicking outside
-  useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        searchContainerRef.current &&
-        !searchContainerRef.current.contains(event.target as Node)
-      ) {
-        setIsSearchOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-    };
   }, []);
 
   const formattedTime = new Intl.DateTimeFormat("fa-IR", {
@@ -303,64 +160,77 @@ export default function Header({ onNavigate }: HeaderProps) {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
   };
 
-  const selectResult = (result: SearchResult) => {
-    onNavigate(result.section);
-
-    setSearchQuery("");
-    setIsSearchOpen(false);
-    setActiveResultIndex(0);
-
-    searchInputRef.current?.blur();
-  };
-
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (searchResults.length === 0) {
-      setIsSearchOpen(true);
+    const query = searchQuery.trim();
+
+    if (!query) {
+      searchInputRef.current?.focus();
       return;
     }
 
-    const selectedResult =
-      searchResults[activeResultIndex] ?? searchResults[0];
+    window.open(
+      `https://www.google.com/search?q=${encodeURIComponent(query)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
 
-    if (selectedResult) {
-      selectResult(selectedResult);
+  const handleVoiceSearch = () => {
+    const speechWindow = window as SpeechRecognitionWindow;
+    const SpeechRecognition =
+      speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      window.alert("مرورگر شما از جستجوی صوتی پشتیبانی نمی‌کند.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    const searchTab = window.open("about:blank", "_blank");
+    let hasTranscript = false;
+
+    recognition.lang = "fa-IR";
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript;
+
+      if (!transcript) return;
+
+      hasTranscript = true;
+      setSearchQuery(transcript);
+
+      const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(transcript)}`;
+
+      if (searchTab && !searchTab.closed) {
+        searchTab.location.href = searchUrl;
+      } else {
+        window.open(searchUrl, "_blank", "noopener,noreferrer");
+      }
+    };
+
+    recognition.onerror = () => {
+      searchTab?.close();
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      if (!hasTranscript) searchTab?.close();
+      setIsListening(false);
+    };
+
+    try {
+      recognition.start();
+      setIsListening(true);
+    } catch {
+      searchTab?.close();
+      setIsListening(false);
     }
   };
 
-  const handleSearchKeyDown = (
-    event: KeyboardEvent<HTMLInputElement>,
-  ) => {
-    if (event.key === "Escape") {
-      setIsSearchOpen(false);
-      return;
-    }
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setIsSearchOpen(true);
-
-      setActiveResultIndex((current) =>
-        searchResults.length === 0
-          ? 0
-          : (current + 1) % searchResults.length,
-      );
-
-      return;
-    }
-
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setIsSearchOpen(true);
-
-      setActiveResultIndex((current) =>
-        searchResults.length === 0
-          ? 0
-          : (current - 1 + searchResults.length) %
-            searchResults.length,
-      );
-    }
+  const handleLensSearch = () => {
+    window.open("https://lens.google.com/", "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -405,16 +275,12 @@ export default function Header({ onNavigate }: HeaderProps) {
       </div>
 
       <div className="header__actions">
-        <div
-          className="header__search-container"
-          ref={searchContainerRef}
-        >
+        <div className="header__search-container">
           <form
-            className="header__search"
+            className={`header__search ${isListening ? "header__search--listening" : ""}`}
             onSubmit={handleSearch}
             onClick={() => {
               searchInputRef.current?.focus();
-              setIsSearchOpen(true);
             }}
           >
             <span className="header__search-icon" aria-hidden="true">
@@ -424,18 +290,10 @@ export default function Header({ onNavigate }: HeaderProps) {
             <input
               ref={searchInputRef}
               type="search"
-              placeholder="جستجو در وقت‌نگار..."
-              aria-label="جستجو در وقت‌نگار"
-              aria-expanded={isSearchOpen}
-              aria-controls="header-search-results"
+              placeholder="در گوگل جستجو کن..."
+              aria-label="جستجو در گوگل"
               value={searchQuery}
-              onFocus={() => setIsSearchOpen(true)}
-              onChange={(event) => {
-                setSearchQuery(event.target.value);
-                setActiveResultIndex(0);
-                setIsSearchOpen(true);
-              }}
-              onKeyDown={handleSearchKeyDown}
+              onChange={(event) => setSearchQuery(event.target.value)}
             />
 
             <kbd>Ctrl K</kbd>
@@ -450,8 +308,6 @@ export default function Header({ onNavigate }: HeaderProps) {
                   onClick={(event) => {
                     event.stopPropagation();
                     setSearchQuery("");
-                    setActiveResultIndex(0);
-                    setIsSearchOpen(true);
                     searchInputRef.current?.focus();
                   }}
                 >
@@ -460,76 +316,42 @@ export default function Header({ onNavigate }: HeaderProps) {
               )}
 
               <button
+                className="header__search-tool"
+                type="button"
+                aria-label="جستجوی صوتی"
+                title={isListening ? "در حال شنیدن..." : "جستجوی صوتی"}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleVoiceSearch();
+                }}
+              >
+                {isListening ? "●" : "🎙"}
+              </button>
+
+              <button
+                className="header__search-tool"
+                type="button"
+                aria-label="Google Lens"
+                title="Google Lens"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleLensSearch();
+                }}
+              >
+                ◈
+              </button>
+
+              <button
                 className="header__search-submit"
                 type="submit"
-                aria-label="جستجو"
-                title="جستجو"
+                aria-label="جستجو در گوگل"
+                title="جستجو در گوگل"
               >
                 ↵
               </button>
             </div>
           </form>
 
-          {isSearchOpen && searchQuery.trim() && (
-            <div
-              className="header__search-results"
-              id="header-search-results"
-              role="listbox"
-              aria-label="نتایج جستجو"
-            >
-              {searchResults.length > 0 ? (
-                <>
-                  <div className="header__search-results-heading">
-                    نتایج جستجو
-                    <span>{searchResults.length} مورد</span>
-                  </div>
-
-                  {searchResults.map((result, index) => (
-                    <button
-                      key={result.key}
-                      type="button"
-                      role="option"
-                      aria-selected={activeResultIndex === index}
-                      className={`header__search-result ${
-                        activeResultIndex === index
-                          ? "header__search-result--active"
-                          : ""
-                      }`}
-                      onMouseEnter={() =>
-                        setActiveResultIndex(index)
-                      }
-                      onClick={() => selectResult(result)}
-                    >
-                      <span className="header__search-result-icon">
-                        {result.section === "tasks"
-                          ? "✓"
-                          : result.section === "notes"
-                            ? "▤"
-                            : "◷"}
-                      </span>
-
-                      <span className="header__search-result-content">
-                        <strong>{result.title}</strong>
-                        <small>{result.description}</small>
-                      </span>
-
-                      <span className="header__search-result-type">
-                        {result.type}
-                      </span>
-                    </button>
-                  ))}
-                </>
-              ) : (
-                <div className="header__search-empty">
-                  <span>⌕</span>
-                  <strong>نتیجه‌ای پیدا نشد</strong>
-                  <small>
-                    عبارت دیگری را در وظایف، یادداشت‌ها یا عادت‌ها امتحان کن.
-                  </small>
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
         <button
