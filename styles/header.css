@@ -67,9 +67,15 @@
   gap: 12px;
 }
 
-.header__search {
+/* Search */
+.header__search-container {
+  position: relative;
   width: 390px;
   max-width: 35vw;
+}
+
+.header__search {
+  width: 100%;
   height: 40px;
   display: flex;
   align-items: center;
@@ -133,18 +139,6 @@
   cursor: pointer;
 }
 
-.header__search kbd {
-  flex-shrink: 0;
-  padding: 3px 6px;
-  border: 1px solid var(--color-border);
-  border-radius: 5px;
-  background: var(--color-surface-secondary);
-  color: var(--color-text-muted);
-  font-family: inherit;
-  font-size: 10px;
-  white-space: nowrap;
-}
-
 .header__search-tools {
   display: flex;
   align-items: center;
@@ -153,8 +147,8 @@
 }
 
 .header__search-tool {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -176,8 +170,8 @@
 }
 
 .header__search-submit {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -195,31 +189,152 @@
   background: var(--color-accent-hover);
 }
 
-.header__search--listening {
-  border-color: var(--color-danger);
-  box-shadow: 0 0 0 3px rgb(239 68 68 / 12%);
-}
-
-.header__search--listening .header__search-tool:first-child {
-  color: var(--color-danger);
-  animation: search-listening-pulse 1s ease-in-out infinite;
-}
-
-@keyframes search-listening-pulse {
-  50% {
-    opacity: 0.45;
-  }
-}
-
 .header__search kbd {
+  flex-shrink: 0;
   padding: 2px 5px;
   border: 1px solid var(--color-border);
   border-radius: 4px;
+  background: var(--color-surface-secondary);
+  color: var(--color-text-muted);
   font-family: inherit;
   font-size: 10px;
   white-space: nowrap;
 }
 
+/* Search Results */
+.header__search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 100%;
+  min-width: 340px;
+  max-height: 380px;
+  overflow-y: auto;
+  z-index: 100;
+  padding: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 20%);
+  animation: search-results-enter 150ms ease-out;
+}
+
+.header__search-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 12px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.header__search-results-heading span {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.header__search-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: inherit;
+  text-align: right;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.header__search-result:hover,
+.header__search-result--active {
+  background: var(--color-surface-hover);
+}
+
+.header__search-result-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: rgb(32 199 181 / 10%);
+  color: var(--color-accent);
+  font-size: 16px;
+}
+
+.header__search-result-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.header__search-result-content strong {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header__search-result-content small {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header__search-result-type {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.header__search-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  text-align: center;
+}
+
+.header__search-empty > span {
+  color: var(--color-text-muted);
+  font-size: 28px;
+}
+
+.header__search-empty strong {
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+}
+
+.header__search-empty small {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.8;
+}
+
+@keyframes search-results-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Theme */
 .header__action {
   width: 36px;
   height: 36px;
@@ -240,6 +355,7 @@
   color: var(--color-text-primary);
 }
 
+/* Weather */
 .header__weather {
   display: flex;
   align-items: center;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 import Workspace from "./Workspace";
@@ -58,6 +59,7 @@ function loadWidgets(): WidgetData[] {
 
 export default function Dashboard() {
   const [widgets, setWidgets] = useState<WidgetData[]>(loadWidgets);
+
   const [activeSection, setActiveSection] =
     useState<DashboardSection>("dashboard");
 
@@ -99,6 +101,7 @@ export default function Dashboard() {
   const moveWidget = (id: number, direction: -1 | 1) => {
     setWidgets((current) => {
       const currentIndex = current.findIndex((widget) => widget.id === id);
+
       const nextIndex = currentIndex + direction;
 
       if (currentIndex < 0 || nextIndex < 0 || nextIndex >= current.length) {
@@ -106,6 +109,7 @@ export default function Dashboard() {
       }
 
       const reordered = [...current];
+
       const currentWidget = reordered[currentIndex];
       const nextWidget = reordered[nextIndex];
 
@@ -124,7 +128,7 @@ export default function Dashboard() {
         <Sidebar activeItem={activeSection} onSelect={setActiveSection} />
 
         <div className="dashboard__main">
-          <Header />
+          <Header onNavigate={setActiveSection} />
 
           <Workspace
             widgets={widgets}
